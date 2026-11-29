@@ -1,0 +1,114 @@
+"""Telegram access through your own account (MTProto user API, via Telethon).
+
+The session file in data/ is your logged-in session: treat it like a password.
+"""
+from __future__ import annotations
+
+from datetime import datetime, timedelta, timezone
+
+from .config import DATA_DIR, telegram_credentials
+from .models import Item
+
+TELEGRAM_LIMIT = 4096
+
+
+def client():
+    from telethon import TelegramClient
+
+    api_id, api_hash, _ = telegram_credentials()
+    DATA_DIR.mkdir(exist_ok=True)
+    return TelegramClient(str(DATA_DIR / "claude_daily"), api_id, api_hash)
+
+
+async def login() -> None:
+    """Interactive first-time login: Telegram sends a code to your app."""
+    _, _, phone = telegram_credentials()
+    c = client()
+    await c.start(phone=phone or None)  # prompts for phone/code/2FA password in the terminal
+    me = await c.get_me()
+    print(f"Logged in as {me.first_name} (@{me.username}). Session saved in data/.")
+    await c.disconnect()
+
+
+def _title(text: str) -> str:
+    first = next((ln.strip() for ln in text.splitlines() if ln.strip()), "")
+    return first if len(first) <= 160 else first[:157].rstrip() + "..."
+
+
+def _link(entity, msg_id: int) -> str:
+    if getattr(entity, "username", None):
+        return f"https://t.me/{entity.username}/{msg_id}"
+    return f"https://t.me/c/{entity.id}/{msg_id}"
+
+
+async def fetch(cfg: dict, lookback_hours: int) -> list[Item]:
+    tcfg = cfg.get("telegram", {})
+    since = datetime.now(timezone.utc) - timedelta(hours=lookback_hours)
+    exclude = {e.lower().lstrip("@") for e in tcfg.get("exclude", [])}
+    limit = int(tcfg.get("max_posts_per_channel", 100))
+    weight = float(tcfg.get("source_weight", 1.0))
+    items: list[Item] = []
+
+    c = client()
+    await c.connect()
+    if not await c.is_user_authorized():
+        raise SystemExit("Not logged in to Telegram yet. Run: python -m claude_daily login")
+    try:
+        entities = []
+        if tcfg.get("include_all_channels", True):
+            async for d in c.iter_dialogs():
+                ent = d.entity
+                if d.is_channel and getattr(ent, "broadcast", False):
+                    entities.append(ent)
+        for extra in tcfg.get("extra", []):
+            try:
+                entities.append(await c.get_entity(extra))
+            except Exception as e:
+                print(f"  ! could not open extra channel {extra}: {e}")
+
+        seen = set()
+        for ent in entities:
+            if ent.id in seen:
+                continue
+            seen.add(ent.id)
+            name = getattr(ent, "title", "") or getattr(ent, "username", "")
+            if name.lower() in exclude or (getattr(ent, "username", "") or "").lower() in exclude:
+                continue
+            async for m in c.iter_messages(ent, limit=limit):
+                if m.date < since:
+                    break
+                text = (m.message or "").strip()
+                if not text:
+                    continue  # media-only post
+                items.append(Item(
+                    source=name, kind="telegram", title=_title(text), url=_link(ent, m.id),
+                    published=m.date, summary=text[:500], lean="telegram", stance="",
+                    weight=weight, views=getattr(m, "views", None),
+                ))
+    finally:
+        await c.disconnect()
+    return items
+
+
+def split_message(text: str, limit: int = TELEGRAM_LIMIT) -> list[str]:
+    parts, cur = [], ""
+    for block in text.split("\n\n"):
+        if len(cur) + len(block) + 2 > limit and cur:
+            parts.append(cur)
+            cur = ""
+        cur = f"{cur}\n\n{block}" if cur else block
+    if cur:
+        parts.append(cur)
+    return parts
+
+
+async def send_to_saved(text: str) -> None:
+    c = client()
+    await c.connect()
+    if not await c.is_user_authorized():
+        raise SystemExit("Not logged in to Telegram yet. Run: python -m claude_daily login")
+    try:
+        for part in split_message(text):
+            await c.send_message("me", part, parse_mode="html", link_preview=False)
+    finally:
+        await c.disconnect()

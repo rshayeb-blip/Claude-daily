@@ -1,0 +1,105 @@
+"""Usage:
+  python -m claude_daily login          first-time Telegram login (asks for the code Telegram sends you)
+  python -m claude_daily run            build the feed now: web page + digest to Saved Messages
+  python -m claude_daily run --no-send  build the web page only
+  python -m claude_daily run --no-telegram   news sites only (no Telegram needed)
+  python -m claude_daily check-sources  test every feed in config/sources.yaml
+  python -m claude_daily schedule       stay running and build the digest daily at digest.run_at
+"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import time
+import webbrowser
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+
+from . import config, rank, render, rss
+
+
+def build(send: bool = True, use_telegram: bool = True, open_page: bool = False) -> None:
+    cfg = config.settings()
+    hours = int(cfg.get("lookback_hours", 24))
+    tz = cfg.get("digest", {}).get("timezone", "Asia/Dubai")
+
+    items = []
+    for src, got, err in rss.fetch_all(config.sources(), hours):
+        print(f"  {'!' if err else '·'} {src['name']}: {err or f'{len(got)} items'}")
+        items += got
+
+    tg_on = use_telegram and cfg.get("telegram", {}).get("enabled", True)
+    if tg_on:
+        from . import tg
+        got = asyncio.run(tg.fetch(cfg, hours))
+        print(f"  · Telegram: {len(got)} posts")
+        items += got
+
+    stories = rank.score(rank.cluster(items, float(cfg.get("dedupe_threshold", 0.55))), cfg.get("ranking", {}))
+    print(f"{len(items)} items -> {len(stories)} stories")
+
+    config.OUTPUT_DIR.mkdir(exist_ok=True)
+    page = config.OUTPUT_DIR / "index.html"
+    page.write_text(render.html_page(stories, tz), encoding="utf-8")
+    (config.OUTPUT_DIR / "stories.json").write_text(json.dumps([
+        {"score": round(s.score, 3), "title": s.lead.title, "url": s.lead.url, "sources": s.sources,
+         "latest": s.latest.isoformat()} for s in stories], indent=1), encoding="utf-8")
+    print(f"Web page: {page}")
+    if open_page:
+        webbrowser.open(page.as_uri())
+
+    dcfg = cfg.get("digest", {})
+    if send and tg_on and dcfg.get("send_to_saved_messages", True):
+        from . import tg
+        asyncio.run(tg.send_to_saved(render.telegram_digest(stories, int(dcfg.get("top_stories", 25)), tz)))
+        print("Digest sent to your Telegram Saved Messages.")
+
+
+def check_sources() -> None:
+    for src, got, err in rss.fetch_all(config.sources(), 24 * 7, only_enabled=False):
+        state = "on " if src.get("enabled", True) else "off"
+        print(f"[{state}] {'FAIL' if err or not got else ' ok '}  {src['name']:<30} {err or f'{len(got)} items this week'}")
+
+
+def schedule() -> None:
+    cfg = config.settings()["digest"]
+    tz = ZoneInfo(cfg.get("timezone", "Asia/Dubai"))
+    hh, mm = map(int, cfg.get("run_at", "08:00").split(":"))
+    while True:
+        now = datetime.now(tz)
+        nxt = now.replace(hour=hh, minute=mm, second=0, microsecond=0)
+        if nxt <= now:
+            nxt += timedelta(days=1)
+        print(f"Next digest at {nxt:%a %d %b %H:%M %Z}")
+        time.sleep((nxt - now).total_seconds())
+        try:
+            build()
+        except Exception as e:  # keep the scheduler alive
+            print(f"Run failed: {e}")
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(prog="claude_daily", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("login")
+    r = sub.add_parser("run")
+    r.add_argument("--no-send", action="store_true", help="don't send the Telegram digest")
+    r.add_argument("--no-telegram", action="store_true", help="skip Telegram entirely")
+    r.add_argument("--open", action="store_true", help="open the web page when done")
+    sub.add_parser("check-sources")
+    sub.add_parser("schedule")
+    a = p.parse_args()
+    if a.cmd == "login":
+        from . import tg
+        asyncio.run(tg.login())
+    elif a.cmd == "run":
+        build(send=not a.no_send, use_telegram=not a.no_telegram, open_page=a.open)
+    elif a.cmd == "check-sources":
+        check_sources()
+    else:
+        schedule()
+
+
+if __name__ == "__main__":
+    main()

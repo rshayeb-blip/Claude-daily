@@ -1,0 +1,27 @@
+# How far back each run looks
+lookback_hours: 24
+# Telegram: read every broadcast channel you follow, minus these (usernames or titles)
+telegram:
+  enabled: true
+  include_all_channels: true
+  exclude: []
+  # extra public channels to read even if you don't follow them
+  extra: []
+  max_posts_per_channel: 100
+  source_weight: 1.0
+# Digest
+digest:
+  send_to_saved_messages: true
+  top_stories: 25
+  timezone: Asia/Dubai
+  # local time the scheduler runs the digest
+  run_at: "08:00"
+# Ranking weights
+ranking:
+  recency_half_life_hours: 8      # score halves every N hours
+  corroboration_bonus: 0.6        # per extra independent source covering the story
+  keyword_boost: 0.5              # per matched priority keyword
+  priority_keywords: [gaza, palestine, west bank, israel, lebanon, iran, yemen, syria, uae, dubai, ceasefire, un security council]
+  muted_keywords: []
+# Two stories are merged when their titles overlap this much (0-1)
+dedupe_threshold: 0.55

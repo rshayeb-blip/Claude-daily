@@ -20,21 +20,21 @@ sources:
   - {name: The Intercept,        url: "https://theintercept.com/feed/?rss",               lean: left,           stance: critical, weight: 1.1, enabled: true}
   - {name: Middle East Monitor,  url: "https://www.middleeastmonitor.com/feed/",          lean: pro-Palestinian, stance: critical, weight: 0.9, enabled: true}
   - {name: Anadolu Agency,       url: "https://www.aa.com.tr/en/rss/default?cat=guncel",  lean: state (Turkey), stance: critical, weight: 0.9, enabled: true}
-  - {name: Jacobin,              url: "https://jacobin.com/feed/",                        lean: left,           stance: critical, weight: 0.8, enabled: false}
-  - {name: The Cradle,           url: "https://thecradle.co/feed",                        lean: Axis-of-Resistance sympathetic, stance: critical, weight: 0.8, enabled: false}
+  - {name: Jacobin,              url: "https://jacobin.com/feed/",                        lean: left,           stance: critical, weight: 0.8, enabled: true}
+  - {name: The Cradle,           url: "https://thecradle.co/feed",                        lean: Axis-of-Resistance sympathetic, stance: critical, weight: 0.8, enabled: true}
 
   # ---------- Factual / wire checks (on by default) ----------
   - {name: Reuters (via Google News), url: "https://news.google.com/rss/search?q=when:1d+site:reuters.com+world&hl=en-US&gl=US&ceid=US:en", lean: center, stance: factual, weight: 1.0, enabled: true}
   - {name: AP (via Google News),      url: "https://news.google.com/rss/search?q=when:1d+site:apnews.com+world&hl=en-US&gl=US&ceid=US:en",  lean: center, stance: factual, weight: 1.0, enabled: true}
   - {name: BBC World,            url: "https://feeds.bbci.co.uk/news/world/rss.xml",      lean: center (UK public), stance: factual, weight: 0.9, enabled: true}
   - {name: France 24,            url: "https://www.france24.com/en/rss",                  lean: center (French public), stance: factual, weight: 0.9, enabled: true}
-  - {name: DW,                   url: "https://rss.dw.com/rdf/rss-en-all",                lean: center (German public), stance: factual, weight: 0.8, enabled: false}
+  - {name: DW,                   url: "https://rss.dw.com/rdf/rss-en-all",                lean: center (German public), stance: factual, weight: 0.8, enabled: true}
   - {name: The Guardian World,   url: "https://www.theguardian.com/world/rss",            lean: center-left,    stance: factual, weight: 1.0, enabled: true}
 
   # ---------- Other perspectives (off by default, flip on to compare) ----------
   - {name: Responsible Statecraft, url: "https://responsiblestatecraft.org/feed/",        lean: cross-spectrum anti-war, stance: other, weight: 1.0, enabled: true}
-  - {name: The American Conservative, url: "https://www.theamericanconservative.com/feed/", lean: right (anti-interventionist), stance: other, weight: 0.8, enabled: false}
-  - {name: The National (UAE),   url: "https://www.thenationalnews.com/arc/outboundfeeds/rss/?outputType=xml", lean: state (UAE), stance: other, weight: 0.8, enabled: false}
-  - {name: Times of Israel,      url: "https://www.timesofisrael.com/feed/",              lean: center-right (Israeli), stance: other, weight: 0.7, enabled: false}
-  - {name: Wall Street Journal World, url: "https://feeds.a.dj.com/rss/RSSWorldNews.xml", lean: center-right,   stance: other, weight: 0.7, enabled: false}
-  - {name: Fox News World,       url: "https://moxie.foxnews.com/google-publisher/world.xml", lean: right,      stance: other, weight: 0.6, enabled: false}
+  - {name: The American Conservative, url: "https://www.theamericanconservative.com/feed/", lean: right (anti-interventionist), stance: other, weight: 0.8, enabled: true}
+  - {name: The National (UAE),   url: "https://www.thenationalnews.com/arc/outboundfeeds/rss/?outputType=xml", lean: state (UAE), stance: other, weight: 0.8, enabled: true}
+  - {name: Times of Israel,      url: "https://www.timesofisrael.com/feed/",              lean: center-right (Israeli), stance: other, weight: 0.7, enabled: true}
+  - {name: Wall Street Journal World, url: "https://feeds.a.dj.com/rss/RSSWorldNews.xml", lean: center-right,   stance: other, weight: 0.7, enabled: true}
+  - {name: Fox News World,       url: "https://moxie.foxnews.com/google-publisher/world.xml", lean: right,      stance: other, weight: 0.6, enabled: true}

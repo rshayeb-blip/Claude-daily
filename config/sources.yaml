@@ -5,6 +5,7 @@
 #   factual   = wire-style, minimal framing; use it to check facts
 #   other     = a different perspective, kept so you can see what the other side says
 # weight: how much the ranker trusts/boosts it (1.0 = normal)
+# +972 and Electronic Intifada block automated readers, so they go through Google News.
 # Run `python -m claude_daily check-sources` to see which feeds respond.
 
 sources:
@@ -12,8 +13,8 @@ sources:
   - {name: Al Jazeera English,   url: "https://www.aljazeera.com/xml/rss/all.xml",        lean: state (Qatar),  stance: critical, weight: 1.2, enabled: true}
   - {name: Middle East Eye,      url: "https://www.middleeasteye.net/rss",                lean: independent,    stance: critical, weight: 1.2, enabled: true}
   - {name: Mondoweiss,           url: "https://mondoweiss.net/feed/",                     lean: left,           stance: critical, weight: 1.1, enabled: true}
-  - {name: +972 Magazine,        url: "https://www.972mag.com/feed/",                     lean: left (Israeli-Palestinian), stance: critical, weight: 1.2, enabled: true}
-  - {name: Electronic Intifada,  url: "https://electronicintifada.net/rss.xml",           lean: left,           stance: critical, weight: 1.0, enabled: true}
+  - {name: +972 Magazine,        url: "https://news.google.com/rss/search?q=when:2d+site:972mag.com&hl=en-US&gl=US&ceid=US:en",                     lean: left (Israeli-Palestinian), stance: critical, weight: 1.2, enabled: true}
+  - {name: Electronic Intifada,  url: "https://news.google.com/rss/search?q=when:2d+site:electronicintifada.net&hl=en-US&gl=US&ceid=US:en",           lean: left,           stance: critical, weight: 1.0, enabled: true}
   - {name: Drop Site News,       url: "https://www.dropsitenews.com/feed",                lean: independent left, stance: critical, weight: 1.2, enabled: true}
   - {name: Democracy Now!,       url: "https://www.democracynow.org/democracynow.rss",    lean: left,           stance: critical, weight: 1.0, enabled: true}
   - {name: The Intercept,        url: "https://theintercept.com/feed/?rss",               lean: left,           stance: critical, weight: 1.1, enabled: true}

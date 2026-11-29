@@ -26,7 +26,7 @@ def build(send: bool = True, use_telegram: bool = True, open_page: bool = False)
     tz = cfg.get("digest", {}).get("timezone", "Asia/Dubai")
 
     items = []
-    for src, got, err in rss.fetch_all(config.sources(), hours):
+    for src, got, err in rss.fetch_all(config.sources(), hours, cap=cfg.get("max_items_per_source")):
         print(f"  {'!' if err else '·'} {src['name']}: {err or f'{len(got)} items'}")
         items += got
 

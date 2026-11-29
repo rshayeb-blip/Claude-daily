@@ -1,5 +1,7 @@
 # How far back each run looks
 lookback_hours: 24
+# Keep the newest N items per news site, so big wires don't crowd out smaller outlets
+max_items_per_source: 30
 # Telegram: read every broadcast channel you follow, minus these (usernames or titles)
 telegram:
   enabled: true

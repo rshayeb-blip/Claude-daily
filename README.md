@@ -60,3 +60,39 @@ RSS news sites ────┘
 ```
 
 Code lives in `claude_daily/`: `tg.py` (Telegram), `rss.py` (feeds), `rank.py` (dedupe and scoring), `render.py` (digest and page).
+
+## Run it daily on GitHub, set up from your phone (Android)
+
+GitHub can run the digest for you every morning at 08:00 Dubai time, so nothing needs to stay running on your phone. You set it up once:
+
+**1. Get a Telegram session on your phone (Termux)**
+
+Install **Termux** from F-Droid (https://f-droid.org/packages/com.termux/). The Play Store version is outdated. Optional: also install **Termux:API** from F-Droid and run `pkg install termux-api`, so the session gets copied to your clipboard automatically. Then in Termux:
+
+```bash
+pkg update && pkg install python git
+git clone https://github.com/rshayeb-blip/claude-daily
+cd claude-daily
+pip install telethon pyyaml python-dotenv
+python -m claude_daily export-session
+```
+
+When asked, enter your api_id, api_hash and phone number. Then enter the code Telegram sends you, plus your 2FA password if you have one. It prints a long line of text: that's your **session string**. Copy it (long-press it in Termux). It's as sensitive as a password, so don't paste it anywhere except step 2.
+
+(Cloning a private repo asks for your GitHub username, and a personal access token as the password. Make one at github.com > Settings > Developer settings > Personal access tokens.)
+
+**2. Add three secrets on GitHub**
+
+In your phone's browser, open https://github.com/rshayeb-blip/claude-daily/settings/secrets/actions and tap **New repository secret** three times:
+
+| Name | Value |
+|---|---|
+| `TG_API_ID` | your api_id |
+| `TG_API_HASH` | your api_hash |
+| `TG_SESSION` | the session string from step 1 |
+
+**3. Test it**
+
+Open https://github.com/rshayeb-blip/claude-daily/actions/workflows/daily.yml and tap **Run workflow**. In a minute or two the digest lands in your Telegram Saved Messages. From then on it runs every day at 08:00 Dubai time. The full web page is saved with each run under **Artifacts**, for 7 days.
+
+To stop it, disable the workflow on that same page. To cut off access completely, end the session in Telegram > Settings > Devices.

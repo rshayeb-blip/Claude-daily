@@ -1,5 +1,6 @@
 """Usage:
   python -m claude_daily login          first-time Telegram login (asks for the code Telegram sends you)
+  python -m claude_daily export-session  log in and print the TG_SESSION secret for GitHub Actions
   python -m claude_daily run            build the feed now: web page + digest to Saved Messages
   python -m claude_daily run --no-send  build the web page only
   python -m claude_daily run --no-telegram   news sites only (no Telegram needed)
@@ -83,6 +84,7 @@ def main() -> None:
     p = argparse.ArgumentParser(prog="claude_daily", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("login")
+    sub.add_parser("export-session")
     r = sub.add_parser("run")
     r.add_argument("--no-send", action="store_true", help="don't send the Telegram digest")
     r.add_argument("--no-telegram", action="store_true", help="skip Telegram entirely")
@@ -93,6 +95,9 @@ def main() -> None:
     if a.cmd == "login":
         from . import tg
         asyncio.run(tg.login())
+    elif a.cmd == "export-session":
+        from . import tg
+        asyncio.run(tg.export_session())
     elif a.cmd == "run":
         build(send=not a.no_send, use_telegram=not a.no_telegram, open_page=a.open)
     elif a.cmd == "check-sources":

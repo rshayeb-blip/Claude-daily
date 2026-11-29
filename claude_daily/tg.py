@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
-from .config import DATA_DIR, telegram_credentials
+from .config import DATA_DIR, telegram_credentials, telegram_session_string
 from .models import Item
 
 TELEGRAM_LIMIT = 4096
@@ -16,6 +16,10 @@ def client():
     from telethon import TelegramClient
 
     api_id, api_hash, _ = telegram_credentials()
+    session = telegram_session_string()
+    if session:
+        from telethon.sessions import StringSession
+        return TelegramClient(StringSession(session), api_id, api_hash)
     DATA_DIR.mkdir(exist_ok=True)
     return TelegramClient(str(DATA_DIR / "claude_daily"), api_id, api_hash)
 
@@ -28,6 +32,27 @@ async def login() -> None:
     me = await c.get_me()
     print(f"Logged in as {me.first_name} (@{me.username}). Session saved in data/.")
     await c.disconnect()
+
+
+async def export_session() -> None:
+    """Log in and print a session string to store as the TG_SESSION GitHub secret."""
+    import shutil
+    import subprocess
+    from telethon import TelegramClient
+    from telethon.sessions import StringSession
+
+    api_id, api_hash, phone = telegram_credentials()
+    c = TelegramClient(StringSession(), api_id, api_hash)
+    await c.start(phone=phone or None)
+    me = await c.get_me()
+    session = c.session.save()
+    await c.disconnect()
+    print(f"\nLogged in as {me.first_name}. This is your TG_SESSION secret.")
+    print("It works like a password to your Telegram: paste it ONLY into GitHub secrets.\n")
+    print(session)
+    if shutil.which("termux-clipboard-set"):
+        subprocess.run(["termux-clipboard-set"], input=session.encode(), check=False)
+        print("\n(Copied to your clipboard.)")
 
 
 def _title(text: str) -> str:

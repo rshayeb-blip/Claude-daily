@@ -17,6 +17,8 @@ jobs:
   digest:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      HAS_FEED_PASSWORD: ${{ secrets.FEED_PASSWORD != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -37,6 +39,7 @@ jobs:
             python -m claude_daily run --no-send
           fi
       - name: Publish card app
+        if: env.HAS_FEED_PASSWORD == 'true'
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}

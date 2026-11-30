@@ -58,11 +58,14 @@ def encrypt(payload: bytes, password: str) -> dict:
 
 def build_site(stories: list[Story], top: int, out_dir: Path) -> Path:
     load_env()
+    password = os.environ.get("FEED_PASSWORD", "").strip()
+    if os.environ.get("GITHUB_ACTIONS") and not password:
+        print("FEED_PASSWORD secret not set: not publishing the card app (it would be readable by anyone).")
+        return out_dir / "index.html"
     if out_dir.exists():
         shutil.rmtree(out_dir)
     shutil.copytree(ROOT / "site", out_dir)
     data = json.dumps(feed(stories, top), ensure_ascii=False).encode()
-    password = os.environ.get("FEED_PASSWORD", "").strip()
     body = encrypt(data, password) if password else {"v": 0, "plain": json.loads(data)}
     (out_dir / "feed.json").write_text(json.dumps(body), encoding="utf-8")
     (out_dir / ".nojekyll").write_text("")

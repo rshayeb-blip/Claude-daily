@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b6b4f">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Claude Daily</title>
+<style>
+:root{--bg:#f4f3ef;--fg:#18191a;--muted:#686c6a;--card:#fff;--line:#e3e1db;--pill:#ebe9e3;
+--critical:#0b6b4f;--factual:#2f5d9e;--other:#9a6211;--telegram:#1f86c4;--shadow:0 6px 24px rgba(0,0,0,.08)}
+@media (prefers-color-scheme:dark){:root{--bg:#101211;--fg:#eceeed;--muted:#9ba19e;--card:#1b1e1d;--line:#2a2e2c;--pill:#232726;
+--critical:#4fd0a2;--factual:#8db3f0;--other:#e4b465;--telegram:#6ac2f2;--shadow:0 6px 24px rgba(0,0,0,.4)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{padding:14px 16px 6px;display:flex;align-items:baseline;gap:10px}
+header h1{margin:0;font-size:22px;letter-spacing:-.01em}
+header .upd{color:var(--muted);font-size:13px;flex:1}
+header button{border:0;background:none;color:var(--muted);font-size:20px;padding:4px 6px;cursor:pointer}
+nav{display:flex;gap:8px;padding:6px 16px 10px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:none;border:1px solid var(--line);background:var(--pill);color:var(--fg);border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer}
+nav button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+#deck{flex:1;display:flex;align-items:flex-start;gap:12px;scroll-padding:0 16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 16px 8px;scrollbar-width:none;overscroll-behavior-x:contain}
+#deck::-webkit-scrollbar{display:none}
+.card{flex:0 0 calc(100% - 8px);scroll-snap-align:center;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);
+display:flex;flex-direction:column;overflow:hidden;min-height:0;max-height:100%}
+@media (min-width:700px){.card{flex-basis:calc(50% - 6px);scroll-snap-align:start}}
+@media (min-width:1300px){.card{flex-basis:calc(33.333% - 8px)}}
+.strip{height:6px;flex:none}
+.inner{padding:18px 18px 14px;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid currentColor;text-decoration:none;white-space:nowrap}
+.critical{color:var(--critical)}.factual{color:var(--factual)}.other{color:var(--other)}.telegram{color:var(--telegram)}
+.card h2{margin:0;font-size:23px;line-height:1.25;letter-spacing:-.01em}
+.sum{margin:0;color:var(--muted);font-size:15.5px;overflow:auto;min-height:0;white-space:pre-line}
+.foot{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);flex:none}
+.foot span{flex:1}
+.open{background:var(--fg);color:var(--bg);text-decoration:none;font-weight:600;font-size:14px;border-radius:999px;padding:9px 18px}
+#count{text-align:center;color:var(--muted);font-size:13px;padding:2px 0 12px}
+#lock{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}
+#lock[hidden]{display:none}
+#lock form{width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px;text-align:center}
+#lock img{width:72px;height:72px;border-radius:18px;margin:0 auto}
+#lock input{font:inherit;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+#lock button{font:inherit;font-weight:600;padding:12px;border:0;border-radius:12px;background:var(--critical);color:var(--bg)}
+#lock p{margin:0;color:var(--muted);font-size:14px}#lock .err{color:#d33}
+.empty{margin:auto;color:var(--muted);text-align:center;padding:40px}
+</style>
+</head>
+<body>
+<header><h1>Claude Daily</h1><span class="upd" id="upd"></span><button id="reload" aria-label="Refresh">↻</button></header>
+<nav id="filters">
+  <button data-f="all" aria-pressed="true">All</button>
+  <button data-f="critical">Your lean</button>
+  <button data-f="telegram">Telegram</button>
+  <button data-f="factual">Wire / factual</button>
+  <button data-f="other">Other view</button>
+</nav>
+<main id="deck"></main>
+<div id="count"></div>
+<div id="lock" hidden>
+  <form id="lockform">
+    <img src="icon-192.png" alt="">
+    <h2 style="margin:0">Claude Daily</h2>
+    <p>Enter your feed password. You only need to do this once on this phone.</p>
+    <input id="pw" type="password" autocomplete="current-password" placeholder="Password" required>
+    <button>Open</button>
+    <p class="err" id="err"></p>
+  </form>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const LABEL = {critical:"Your lean", factual:"Wire / factual", other:"Other view", telegram:"Telegram"};
+let stories = [], filter = "all";
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}, del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+async function decrypt(enc, pw){
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt:b64(enc.salt), iterations:enc.iter, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(enc.iv)}, key, b64(enc.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+function ago(iso){
+  const m = Math.round((Date.now() - new Date(iso)) / 60000);
+  if (m < 60) return m <= 1 ? "just now" : m + " min ago";
+  const h = Math.round(m / 60); return h < 24 ? h + " h ago" : Math.round(h / 24) + " d ago";
+}
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function render(){
+  const deck = $("#deck");
+  const list = stories.filter(s => filter === "all" || s.tags.includes(filter));
+  deck.innerHTML = list.length ? list.map((s, i) => {
+    const main = s.tags.includes("critical") ? "critical" : s.tags[0] || "other";
+    const chips = s.sources.slice(0, 6).map(x => `<a class="chip ${x.cls}" href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(x.lean)}">${esc(x.name)}</a>`).join("")
+      + (s.sources.length > 6 ? `<span class="chip" style="color:var(--muted)">+${s.sources.length - 6}</span>` : "");
+    return `<article class="card"><div class="strip" style="background:var(--${main})"></div><div class="inner">
+      <div class="chips">${chips}</div>
+      <h2>${esc(s.title)}</h2>
+      ${s.summary ? `<p class="sum">${esc(s.summary)}</p>` : ""}
+      <div class="foot"><span>${ago(s.time)} · ${s.sources.length} source${s.sources.length > 1 ? "s" : ""}</span>
+      <a class="open" href="${esc(s.url)}" target="_blank" rel="noopener">Open</a></div></div></article>`;
+  }).join("") : `<p class="empty">No stories in this view right now.</p>`;
+  deck.scrollLeft = 0; count(list.length);
+}
+function count(n){
+  const deck = $("#deck"), card = deck.querySelector(".card");
+  if (!card) { $("#count").textContent = ""; return; }
+  const w = card.getBoundingClientRect().width + 12, per = Math.max(1, Math.round(deck.clientWidth / w));
+  const i = Math.min(n, Math.round(deck.scrollLeft / w) + 1);
+  $("#count").textContent = per > 1 ? `${i}–${Math.min(n, i + per - 1)} of ${n}` : `${i} of ${n} · swipe →`;
+}
+$("#deck").addEventListener("scroll", () => count($("#deck").querySelectorAll(".card").length), {passive:true});
+$("#filters").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  filter = b.dataset.f; document.querySelectorAll("#filters button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  store.set("filter", filter); render();
+};
+$("#reload").onclick = () => load();
+
+async function load(){
+  let enc;
+  try { enc = await (await fetch("feed.json?t=" + Date.now(), {cache:"no-store"})).json(); }
+  catch(e){ $("#deck").innerHTML = `<p class="empty">Couldn't load the feed. Check your connection and tap ↻.</p>`; return; }
+  let data;
+  if (enc.v === 0) data = enc.plain;
+  else {
+    const pw = store.get("pw");
+    if (!pw) { $("#lock").hidden = false; return; }
+    try { data = await decrypt(enc, pw); }
+    catch(e){ store.del("pw"); $("#err").textContent = "That password didn't work."; $("#lock").hidden = false; return; }
+  }
+  $("#lock").hidden = true;
+  stories = data.stories;
+  $("#upd").textContent = "Updated " + ago(data.generated);
+  const saved = store.get("filter");
+  if (saved) { filter = saved; document.querySelectorAll("#filters button").forEach(x => x.setAttribute("aria-pressed", x.dataset.f === saved)); }
+  render();
+}
+$("#lockform").onsubmit = e => { e.preventDefault(); $("#err").textContent = ""; store.set("pw", $("#pw").value); load(); };
+document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+load();
+</script>
+</body>
+</html>

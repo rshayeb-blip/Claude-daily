@@ -31,7 +31,7 @@ def cluster(items: list[Item], threshold: float) -> list[Story]:
         if it.url and it.url in seen_urls:
             continue
         seen_urls.add(it.url)
-        toks = tokens(it.title + " " + it.summary[:160])
+        toks = tokens(it.title)  # titles only: summaries share boilerplate that causes false merges
         best, best_sim = None, 0.0
         for st, stoks in stories:
             s = similarity(toks, stoks)

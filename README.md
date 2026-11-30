@@ -1,6 +1,6 @@
 # Claude Daily
 
-Your personal news feed. It reads the Telegram channels you follow (through your own account) plus the news sites in `config/sources.yaml`, merges duplicate stories, ranks them, and gives you:
+Your personal news feed, as swipeable cards you add to your phone's home screen. It reads the Telegram channels you follow (through your own account) plus the news sites in `config/sources.yaml`, merges duplicate stories, ranks them, and gives you:
 
 1. **A daily digest in your Telegram Saved Messages** (default 08:00 Dubai time), top 25 stories with links and which sources covered each.
 2. **A local web page** (`output/index.html`) with every story, a search box, and toggles for *Your lean / Wire-factual / Other view / Telegram*.
@@ -96,3 +96,12 @@ In your phone's browser, open https://github.com/rshayeb-blip/claude-daily/setti
 Open https://github.com/rshayeb-blip/claude-daily/actions/workflows/daily.yml and tap **Run workflow**. In a minute or two the digest lands in your Telegram Saved Messages. From then on it runs every day at 08:00 Dubai time. The full web page is saved with each run under **Artifacts**, for 7 days.
 
 To stop it, disable the workflow on that same page. To cut off access completely, end the session in Telegram > Settings > Devices.
+
+## Swipe-card app
+
+Each run also builds a small web app (`site/` + the day's stories) and publishes it to GitHub Pages at
+https://rshayeb-blip.github.io/claude-daily/ . The stories are encrypted with the `FEED_PASSWORD` secret, so the
+page is public but only readable with your password. Open it in Chrome and use **Add to home screen**.
+It refreshes every 3 hours.
+
+To turn the Telegram Saved Messages digest off, set `digest.send_to_saved_messages: false` in `config/settings.yaml`.

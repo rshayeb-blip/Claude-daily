@@ -11,6 +11,9 @@ telegram:
   extra: []
   max_posts_per_channel: 100
   source_weight: 1.0
+# Swipe-card app (the page you add to your home screen)
+cards:
+  top_stories: 60
 # Digest
 digest:
   send_to_saved_messages: true

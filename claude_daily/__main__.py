@@ -17,7 +17,7 @@ import webbrowser
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from . import config, rank, render, rss
+from . import cards, config, rank, render, rss
 
 
 def build(send: bool = True, use_telegram: bool = True, open_page: bool = False) -> None:
@@ -47,6 +47,8 @@ def build(send: bool = True, use_telegram: bool = True, open_page: bool = False)
         {"score": round(s.score, 3), "title": s.lead.title, "url": s.lead.url, "sources": s.sources,
          "latest": s.latest.isoformat()} for s in stories], indent=1), encoding="utf-8")
     print(f"Web page: {page}")
+    app = cards.build_site(stories, int(cfg.get("cards", {}).get("top_stories", 60)), config.OUTPUT_DIR / "site")
+    print(f"Swipe-card app: {app}")
     if open_page:
         webbrowser.open(page.as_uri())
 

@@ -35,6 +35,6 @@ sources:
   - {name: Responsible Statecraft, url: "https://responsiblestatecraft.org/feed/",        lean: cross-spectrum anti-war, stance: other, weight: 1.0, enabled: true}
   - {name: The American Conservative, url: "https://www.theamericanconservative.com/feed/", lean: right (anti-interventionist), stance: other, weight: 0.8, enabled: true}
   - {name: The National (UAE),   url: "https://www.thenationalnews.com/arc/outboundfeeds/rss/?outputType=xml", lean: state (UAE), stance: other, weight: 0.8, enabled: true}
-  - {name: Times of Israel,      url: "https://www.timesofisrael.com/feed/",              lean: center-right (Israeli), stance: other, weight: 0.7, enabled: true}
+  - {name: Times of Israel,      url: "https://news.google.com/rss/search?q=when:2d+site:timesofisrael.com&hl=en-US&gl=US&ceid=US:en",              lean: center-right (Israeli), stance: other, weight: 0.7, enabled: true}
   - {name: Wall Street Journal World, url: "https://feeds.a.dj.com/rss/RSSWorldNews.xml", lean: center-right,   stance: other, weight: 0.7, enabled: true}
   - {name: Fox News World,       url: "https://moxie.foxnews.com/google-publisher/world.xml", lean: right,      stance: other, weight: 0.6, enabled: true}

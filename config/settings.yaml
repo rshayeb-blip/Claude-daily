@@ -16,7 +16,7 @@ cards:
   top_stories: 60
 # Digest
 digest:
-  send_to_saved_messages: true
+  send_to_saved_messages: false
   top_stories: 25
   timezone: Asia/Dubai
   # local time the scheduler runs the digest

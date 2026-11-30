@@ -15,6 +15,7 @@ from pathlib import Path
 
 from .config import ROOT, load_env
 from .models import Story
+from .rank import tokens
 
 PBKDF2_ITERATIONS = 250_000
 
@@ -23,22 +24,43 @@ def _cls(item) -> str:
     return "telegram" if item.kind == "telegram" else (item.stance or "other")
 
 
-def feed(stories: list[Story], top: int) -> dict:
+def _text(item) -> str:
+    """The fullest text we have for an item, without its headline repeated."""
+    text = item.body if len(item.body) > len(item.summary) else item.summary
+    if text.startswith(item.title):  # Telegram posts and some feeds repeat the headline
+        text = text[len(item.title):].lstrip(" .:-\n")
+    return text
+
+
+def _trim(text: str, n: int) -> str:
+    if len(text) <= n:
+        return text
+    cut = text[:n]
+    end = max(cut.rfind(". "), cut.rfind("\n"))
+    return (cut[: end + 1] if end > n * 0.6 else cut.rstrip() + "…").strip()
+
+
+def feed(stories: list[Story], top: int, briefs: dict | None = None) -> dict:
+    from .ai import story_key
+
+    briefs = briefs or {}
     out = []
     for st in stories[:top]:
         lead = st.lead
-        seen, srcs = set(), []
+        seen, srcs, angles = set(), [], []
         for it in st.items:
             if it.source in seen:
                 continue
             seen.add(it.source)
             srcs.append({"name": it.source, "url": it.url, "cls": _cls(it), "lean": it.lean})
-        summary = lead.summary or ""
-        if summary.startswith(lead.title):  # Telegram posts and some feeds repeat the headline
-            summary = summary[len(lead.title):].lstrip(" .:-\n")
+            if it is not lead and it.title.lower() != lead.title.lower() and len(angles) < 4:
+                angles.append({"name": it.source, "title": it.title, "url": it.url, "cls": _cls(it)})
+        body = max((_text(i) for i in st.items), key=len, default="")
         out.append({
-            "title": lead.title, "url": lead.url, "summary": summary[:600],
-            "time": st.latest.isoformat(), "sources": srcs,
+            "title": lead.title, "url": lead.url, "body": _trim(body, 900),
+            "brief": briefs.get(story_key(st)), "angles": angles,
+            "time": st.latest.isoformat(), "sources": srcs, "score": round(st.score, 4),
+            "kw": sorted(tokens(" ".join(i.title for i in st.items)))[:25],
             "tags": sorted({s["cls"] for s in srcs}),
         })
     return {"generated": datetime.now(timezone.utc).isoformat(), "stories": out}
@@ -56,7 +78,7 @@ def encrypt(payload: bytes, password: str) -> dict:
     return {"v": 1, "iter": PBKDF2_ITERATIONS, "salt": b64(salt), "iv": b64(iv), "ct": b64(ct)}
 
 
-def build_site(stories: list[Story], top: int, out_dir: Path) -> Path:
+def build_site(stories: list[Story], top: int, out_dir: Path, briefs: dict | None = None) -> Path:
     load_env()
     password = os.environ.get("FEED_PASSWORD", "").strip()
     if os.environ.get("GITHUB_ACTIONS") and not password:
@@ -65,7 +87,7 @@ def build_site(stories: list[Story], top: int, out_dir: Path) -> Path:
     if out_dir.exists():
         shutil.rmtree(out_dir)
     shutil.copytree(ROOT / "site", out_dir)
-    data = json.dumps(feed(stories, top), ensure_ascii=False).encode()
+    data = json.dumps(feed(stories, top, briefs), ensure_ascii=False).encode()
     body = encrypt(data, password) if password else {"v": 0, "plain": json.loads(data)}
     (out_dir / "feed.json").write_text(json.dumps(body), encoding="utf-8")
     (out_dir / ".nojekyll").write_text("")

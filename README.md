@@ -105,3 +105,9 @@ page is public but only readable with your password. Open it in Chrome and use *
 It refreshes every 3 hours.
 
 To turn the Telegram Saved Messages digest off, set `digest.send_to_saved_messages: false` in `config/settings.yaml`.
+
+### Card features
+
+- **Thumbs up / down** on each card. Up boosts stories with similar words and sources; down hides the card and pushes similar ones down. This is stored on your phone only.
+- **Fuller text** from each feed and **How others cover it**: the other outlets' headlines for the same story.
+- **AI briefing** (optional): add an `ANTHROPIC_API_KEY` secret and the top 40 stories get a summary, key points and why it matters. Model and limits are under `ai:` in `config/settings.yaml`.

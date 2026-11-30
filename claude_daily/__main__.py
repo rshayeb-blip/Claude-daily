@@ -47,7 +47,9 @@ def build(send: bool = True, use_telegram: bool = True, open_page: bool = False)
         {"score": round(s.score, 3), "title": s.lead.title, "url": s.lead.url, "sources": s.sources,
          "latest": s.latest.isoformat()} for s in stories], indent=1), encoding="utf-8")
     print(f"Web page: {page}")
-    app = cards.build_site(stories, int(cfg.get("cards", {}).get("top_stories", 60)), config.OUTPUT_DIR / "site")
+    from . import ai
+    briefs = ai.briefings(stories, cfg)
+    app = cards.build_site(stories, int(cfg.get("cards", {}).get("top_stories", 120)), config.OUTPUT_DIR / "site", briefs)
     print(f"Swipe-card app: {app}")
     if open_page:
         webbrowser.open(page.as_uri())

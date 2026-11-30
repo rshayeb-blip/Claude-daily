@@ -37,7 +37,7 @@ display:flex;flex-direction:column;overflow:hidden;min-height:0;max-height:100%}
 .chip{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid currentColor;text-decoration:none;white-space:nowrap}
 .critical{color:var(--critical)}.factual{color:var(--factual)}.other{color:var(--other)}.telegram{color:var(--telegram)}
 .card h2{margin:0;font-size:23px;line-height:1.25;letter-spacing:-.01em}
-.sum{margin:0;color:var(--muted);font-size:15.5px;overflow:auto;min-height:0;white-space:pre-line}
+.sum{margin:0;color:var(--muted);font-size:15.5px;white-space:pre-line}
 .foot{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);flex:none}
 .foot span{flex:1}
 .open{background:var(--fg);color:var(--bg);text-decoration:none;font-weight:600;font-size:14px;border-radius:999px;padding:9px 18px}
@@ -49,6 +49,22 @@ display:flex;flex-direction:column;overflow:hidden;min-height:0;max-height:100%}
 #lock input{font:inherit;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
 #lock button{font:inherit;font-weight:600;padding:12px;border:0;border-radius:12px;background:var(--critical);color:var(--bg)}
 #lock p{margin:0;color:var(--muted);font-size:14px}#lock .err{color:#d33}
+.brief{display:flex;flex-direction:column;gap:10px;font-size:15.5px}
+.brief p{margin:0}
+.brief ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.lbl{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+.why{background:var(--pill);border-radius:12px;padding:10px 12px}
+.why p{margin:0}
+.angles{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.angles li{border-left:3px solid currentColor;padding:2px 0 2px 10px;font-size:14.5px}
+.angles a{color:var(--fg);text-decoration:none}
+.angles b{display:block;font-size:12px}
+.scroll{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:14px;flex:1}
+.thumb{border:1px solid var(--line);background:var(--pill);color:var(--fg);border-radius:999px;width:42px;height:38px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.thumb[aria-pressed=true]{background:var(--critical);border-color:var(--critical)}
+.thumb.down[aria-pressed=true]{background:#c0392b;border-color:#c0392b}
+#toast{position:fixed;left:50%;bottom:calc(56px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
 .empty{margin:auto;color:var(--muted);text-align:center;padding:40px}
 </style>
 </head>
@@ -63,6 +79,7 @@ display:flex;flex-direction:column;overflow:hidden;min-height:0;max-height:100%}
 </nav>
 <main id="deck"></main>
 <div id="count"></div>
+<div id="toast"></div>
 <div id="lock" hidden>
   <form id="lockform">
     <img src="icon-192.png" alt="">
@@ -94,22 +111,67 @@ function ago(iso){
 }
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-function render(){
-  const deck = $("#deck");
-  const list = stories.filter(s => filter === "all" || s.tags.includes(filter));
-  deck.innerHTML = list.length ? list.map((s, i) => {
-    const main = s.tags.includes("critical") ? "critical" : s.tags[0] || "other";
-    const chips = s.sources.slice(0, 6).map(x => `<a class="chip ${x.cls}" href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(x.lean)}">${esc(x.name)}</a>`).join("")
-      + (s.sources.length > 6 ? `<span class="chip" style="color:var(--muted)">+${s.sources.length - 6}</span>` : "");
-    return `<article class="card"><div class="strip" style="background:var(--${main})"></div><div class="inner">
-      <div class="chips">${chips}</div>
-      <h2>${esc(s.title)}</h2>
-      ${s.summary ? `<p class="sum">${esc(s.summary)}</p>` : ""}
-      <div class="foot"><span>${ago(s.time)} · ${s.sources.length} source${s.sources.length > 1 ? "s" : ""}</span>
-      <a class="open" href="${esc(s.url)}" target="_blank" rel="noopener">Open</a></div></div></article>`;
-  }).join("") : `<p class="empty">No stories in this view right now.</p>`;
-  deck.scrollLeft = 0; count(list.length);
+// ---- your taste: thumbs up/down re-rank the cards on this phone ----
+let prefs = {kw:{}, src:{}, votes:{}};
+try { prefs = Object.assign(prefs, JSON.parse(store.get("prefs") || "{}")); } catch(e) {}
+const savePrefs = () => store.set("prefs", JSON.stringify(prefs));
+const sid = s => s.url || s.title;
+function taste(s){
+  let t = 0;
+  for (const k of s.kw) t += (prefs.kw[k] || 0);
+  for (const x of s.sources) t += 2 * (prefs.src[x.name] || 0);
+  return Math.max(-3, Math.min(3, t / 6));
 }
+function vote(s, dir){
+  const prev = prefs.votes[sid(s)] || 0, d = (prev === dir ? 0 : dir) - prev;  // tap again to undo
+  for (const k of s.kw) prefs.kw[k] = (prefs.kw[k] || 0) + d;
+  for (const x of s.sources) prefs.src[x.name] = (prefs.src[x.name] || 0) + d;
+  if (prev === dir) delete prefs.votes[sid(s)]; else prefs.votes[sid(s)] = dir;
+  savePrefs();
+  toast(prev === dir ? "Removed" : dir > 0 ? "👍 More like this" : "👎 Less like this. Hidden");
+}
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 1600); }
+
+function cardHTML(s, i){
+  const main = s.tags.includes("critical") ? "critical" : s.tags[0] || "other";
+  const chips = s.sources.slice(0, 6).map(x => `<a class="chip ${x.cls}" href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(x.lean)}">${esc(x.name)}</a>`).join("")
+    + (s.sources.length > 6 ? `<span class="chip" style="color:var(--muted)">+${s.sources.length - 6}</span>` : "");
+  const b = s.brief;
+  const text = b ? `<div class="brief"><p>${esc(b.summary)}</p>
+      ${b.key_points?.length ? `<div><p class="lbl">Key points</p><ul>${b.key_points.map(k => `<li>${esc(k)}</li>`).join("")}</ul></div>` : ""}
+      ${b.why_it_matters ? `<div class="why"><p class="lbl">Why it matters</p><p>${esc(b.why_it_matters)}</p></div>` : ""}</div>`
+    : (s.body ? `<p class="sum">${esc(s.body)}</p>` : "");
+  const angles = s.angles?.length ? `<div><p class="lbl">How others cover it</p><ul class="angles">${s.angles.map(a =>
+      `<li class="${a.cls}"><b>${esc(a.name)}</b><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a></li>`).join("")}</ul></div>` : "";
+  const v = prefs.votes[sid(s)] || 0;
+  return `<article class="card" data-i="${i}"><div class="strip" style="background:var(--${main})"></div><div class="inner">
+    <div class="chips">${chips}</div>
+    <div class="scroll"><h2>${esc(s.title)}</h2>${text}${angles}</div>
+    <div class="foot">
+      <button class="thumb down" data-v="-1" aria-pressed="${v < 0}" aria-label="Less like this">👎</button>
+      <button class="thumb" data-v="1" aria-pressed="${v > 0}" aria-label="More like this">👍</button>
+      <span>${ago(s.time)} · ${s.sources.length} source${s.sources.length > 1 ? "s" : ""}</span>
+      <a class="open" href="${esc(s.url)}" target="_blank" rel="noopener">Open</a></div></div></article>`;
+}
+
+let shown = [];
+function render(keepPos){
+  const deck = $("#deck"), pos = deck.scrollLeft;
+  shown = stories
+    .filter(s => filter === "all" || s.tags.includes(filter))
+    .filter(s => (prefs.votes[sid(s)] || 0) >= 0)                  // thumbs-down hides the card
+    .map(s => [s, (s.score || 0.01) * Math.exp(taste(s))])
+    .sort((a, b) => b[1] - a[1]).map(x => x[0]);
+  deck.innerHTML = shown.length ? shown.map(cardHTML).join("") : `<p class="empty">No stories in this view right now.</p>`;
+  deck.scrollLeft = keepPos ? pos : 0; count(shown.length);
+}
+$("#deck").addEventListener("click", e => {
+  const btn = e.target.closest(".thumb"); if (!btn) return;
+  const s = shown[+btn.closest(".card").dataset.i], dir = +btn.dataset.v;
+  vote(s, dir);
+  if (dir < 0 && prefs.votes[sid(s)] === -1) render(true);    // drop it, stay where you are
+  else btn.closest(".foot").querySelectorAll(".thumb").forEach(b => b.setAttribute("aria-pressed", (prefs.votes[sid(s)] || 0) === +b.dataset.v));
+});
 function count(n){
   const deck = $("#deck"), card = deck.querySelector(".card");
   if (!card) { $("#count").textContent = ""; return; }

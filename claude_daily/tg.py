@@ -107,7 +107,7 @@ async def fetch(cfg: dict, lookback_hours: int) -> list[Item]:
                     continue  # media-only post
                 items.append(Item(
                     source=name, kind="telegram", title=_title(text), url=_link(ent, m.id),
-                    published=m.date, summary=text[:500], lean="telegram", stance="",
+                    published=m.date, summary=text[:500], body=text[:2500], lean="telegram", stance="",
                     weight=weight, views=getattr(m, "views", None),
                 ))
     finally:

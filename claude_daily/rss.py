@@ -44,7 +44,10 @@ def fetch_source(src: dict, since: datetime) -> tuple[dict, list[Item], str | No
             title = re.sub(r"\s+-\s+[^-]+$", "", title)
         if not title:
             continue
+        content = e.get("content") or []
+        body = clean(content[0].get("value", "")) if content else ""
         items.append(Item(
+            body=body[:2500],
             source=src["name"], kind="rss", title=title, url=e.get("link", ""),
             published=when, summary=clean(e.get("summary", ""))[:500],
             lean=src.get("lean", ""), stance=src.get("stance", ""),

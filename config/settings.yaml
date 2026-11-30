@@ -13,7 +13,13 @@ telegram:
   source_weight: 1.0
 # Swipe-card app (the page you add to your home screen)
 cards:
-  top_stories: 60
+  top_stories: 120   # sent to the app, which re-ranks them by your thumbs up/down
+# AI briefings on each card (summary, key points, why it matters). Needs the ANTHROPIC_API_KEY secret.
+ai:
+  enabled: true
+  model: claude-opus-5-5
+  effort: low
+  max_stories: 40    # only the top stories get a briefing; each story is summarised once
 # Digest
 digest:
   send_to_saved_messages: false

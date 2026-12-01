@@ -30,12 +30,24 @@ def _fetch(book_id: int) -> str | None:
     path = CACHE / f"{book_id}.txt"
     if path.exists():
         return path.read_text(encoding="utf-8", errors="replace")
-    url = f"https://www.gutenberg.org/cache/epub/{book_id}/pg{book_id}.txt"
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": UA})
-        text = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", errors="replace")
-    except Exception as e:
-        print(f"  ! literature: could not download book {book_id}: {e}")
+    d = "/".join(str(book_id)[:-1])  # mirror folder layout: 58585 -> 5/8/5/8/58585
+    urls = [
+        f"https://www.gutenberg.org/cache/epub/{book_id}/pg{book_id}.txt",
+        f"https://gutenberg.pglaf.org/{d}/{book_id}/{book_id}-0.txt",
+        f"https://mirrors.xmission.com/gutenberg/{d}/{book_id}/{book_id}-0.txt",
+        f"https://gutenberg.pglaf.org/{d}/{book_id}/{book_id}.txt",
+        f"https://mirrors.xmission.com/gutenberg/{d}/{book_id}/{book_id}.txt",
+    ]
+    text, errors = None, []
+    for url in urls:
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            text = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", errors="replace")
+            break
+        except Exception as e:
+            errors.append(f"{url.split('/')[2]}: {e}")
+    if text is None:
+        print(f"  ! literature: could not download book {book_id}: {'; '.join(errors)}")
         return None
     CACHE.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")

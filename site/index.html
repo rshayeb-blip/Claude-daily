@@ -3,17 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b6b4f">
+<meta name="theme-color" content="#161616">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Claude Daily</title>
 <style>
-:root{--bg:#f4f3ef;--fg:#18191a;--muted:#686c6a;--card:#fff;--line:#e3e1db;--pill:#ebe9e3;
---critical:#0b6b4f;--factual:#2f5d9e;--other:#9a6211;--telegram:#1f86c4;--industry:#7a4bb5;--fitness:#c2410c;--magazine:#be185d;--literature:#8b5e34;--shadow:0 6px 24px rgba(0,0,0,.08)}
-@media (prefers-color-scheme:dark){:root{--bg:#101211;--fg:#eceeed;--muted:#9ba19e;--card:#1b1e1d;--line:#2a2e2c;--pill:#232726;
---critical:#4fd0a2;--factual:#8db3f0;--other:#e4b465;--telegram:#6ac2f2;--industry:#c3a1f0;--fitness:#fb923c;--magazine:#f472b6;--literature:#d6a77a;--shadow:0 6px 24px rgba(0,0,0,.4)}}
+:root{color-scheme:dark;--bg:#161616;--fg:#ededed;--muted:#a3a3a3;--card:#232323;--line:#343434;--pill:#2c2c2c;
+--critical:#4fd0a2;--factual:#8db3f0;--other:#e4b465;--telegram:#6ac2f2;--industry:#c3a1f0;--fitness:#fb923c;--magazine:#f472b6;--literature:#d6a77a;--shadow:0 6px 24px rgba(0,0,0,.4)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
 body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
@@ -34,7 +32,7 @@ display:flex;flex-direction:column;overflow:hidden;min-height:0;max-height:100%}
 .strip{height:6px;flex:none}
 .inner{padding:18px 18px 14px;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid currentColor;text-decoration:none;white-space:nowrap}
+.chip{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid currentColor;text-decoration:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .critical{color:var(--critical)}.factual{color:var(--factual)}.other{color:var(--other)}.telegram{color:var(--telegram)}.industry{color:var(--industry)}.fitness{color:var(--fitness)}.magazine{color:var(--magazine)}.literature{color:var(--literature)}
 .lit{font-family:Georgia,'Iowan Old Style',serif;font-size:17px;line-height:1.65;color:var(--fg);white-space:pre-line;margin:0}
 .card h2{margin:0;font-size:23px;line-height:1.25;letter-spacing:-.01em}

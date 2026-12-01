@@ -77,7 +77,50 @@ def feed(stories: list[Story], top: int, briefs: dict | None = None) -> dict:
             "kw": sorted(tokens(" ".join(i.title for i in st.items)))[:25],
             "tags": sorted({s["cls"] for s in srcs}),
         })
-    return {"generated": datetime.now(timezone.utc).isoformat(), "stories": out}
+    return {"generated": datetime.now(timezone.utc).isoformat(), "stories": out + magazine_cards()}
+
+
+MAGAZINE_DIR = ROOT / "content" / "magazines"
+MAGAZINE_DAYS = 60
+
+
+def magazine_cards() -> list[dict]:
+    """Card-style summaries of magazine issues, dropped in content/magazines/*.json.
+
+    File format: {"magazine": "...", "issue": "December 2026", "date": "2026-12-01",
+                  "stories": [{"title", "summary", "key_points": [...], "why_it_matters",
+                               "details" (optional longer text), "section" (optional), "url" (optional)}]}
+    """
+    from datetime import timedelta
+
+    cutoff = datetime.now(timezone.utc) - timedelta(days=MAGAZINE_DAYS)
+    out = []
+    for f in sorted(MAGAZINE_DIR.glob("*.json")):
+        try:
+            issue = json.loads(f.read_text(encoding="utf-8"))
+            when = datetime.fromisoformat(issue.get("date", "")).replace(tzinfo=timezone.utc)
+        except Exception as e:
+            print(f"  ! magazine file {f.name}: {e}")
+            continue
+        if when < cutoff:
+            continue
+        label = " · ".join(x for x in (issue.get("magazine"), issue.get("issue")) if x)
+        for st in issue.get("stories", []):
+            if not st.get("title"):
+                continue
+            url = st.get("url") or issue.get("url") or ""
+            name = label + (f" · {st['section']}" if st.get("section") else "")
+            out.append({
+                "title": st["title"], "url": url, "body": st.get("details", ""),
+                "brief": {"summary": st.get("summary", ""), "key_points": st.get("key_points", []),
+                          "why_it_matters": st.get("why_it_matters", "")},
+                "angles": [], "time": when.isoformat(),
+                "sources": [{"name": name, "url": url, "cls": "magazine", "lean": "magazine"}],
+                "score": 0.5, "kw": sorted(tokens(st["title"]))[:25], "tags": ["magazine"],
+            })
+    if out:
+        print(f"  · Magazines: {len(out)} stories")
+    return out
 
 
 def encrypt(payload: bytes, password: str) -> dict:

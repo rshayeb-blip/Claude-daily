@@ -38,3 +38,18 @@ sources:
   - {name: Times of Israel,      url: "https://news.google.com/rss/search?q=when:2d+site:timesofisrael.com&hl=en-US&gl=US&ceid=US:en",              lean: center-right (Israeli), stance: other, weight: 0.7, enabled: true}
   - {name: Wall Street Journal World, url: "https://feeds.a.dj.com/rss/RSSWorldNews.xml", lean: center-right,   stance: other, weight: 0.7, enabled: true}
   - {name: Fox News World,       url: "https://moxie.foxnews.com/google-publisher/world.xml", lean: right,      stance: other, weight: 0.6, enabled: true}
+
+  # ---------- Shipping, trade & Gulf business (added Dec 2026) ----------
+
+  - {name: "Splash247", url: "https://news.google.com/rss/search?q=when:2d+site:splash247.com&hl=en-US&gl=US&ceid=US:en", lean: trade press (shipping), stance: industry, weight: 1.0, enabled: true}
+  - {name: "The Loadstar", url: "https://news.google.com/rss/search?q=when:2d+site:theloadstar.com&hl=en-US&gl=US&ceid=US:en", lean: trade press (logistics), stance: industry, weight: 1.0, enabled: true}
+  - {name: "Lloyd's List", url: "https://news.google.com/rss/search?q=when:2d+site:lloydslist.com&hl=en-US&gl=US&ceid=US:en", lean: trade press (shipping), stance: industry, weight: 1.0, enabled: true}
+  - {name: "Container News", url: "https://news.google.com/rss/search?q=when:2d+site:container-news.com&hl=en-US&gl=US&ceid=US:en", lean: trade press (containers), stance: industry, weight: 1.0, enabled: true}
+  - {name: "Seatrade Maritime", url: "https://news.google.com/rss/search?q=when:2d+site:seatrade-maritime.com&hl=en-US&gl=US&ceid=US:en", lean: trade press (shipping), stance: industry, weight: 1.0, enabled: true}
+  - {name: "Port Technology", url: "https://news.google.com/rss/search?q=when:2d+site:porttechnology.org&hl=en-US&gl=US&ceid=US:en", lean: trade press (ports), stance: industry, weight: 1.0, enabled: true}
+  - {name: "JOC", url: "https://news.google.com/rss/search?q=when:2d+site:joc.com&hl=en-US&gl=US&ceid=US:en", lean: trade press (trade/logistics), stance: industry, weight: 1.0, enabled: true}
+  - {name: "FreightWaves", url: "https://news.google.com/rss/search?q=when:2d+site:freightwaves.com&hl=en-US&gl=US&ceid=US:en", lean: trade press (freight), stance: industry, weight: 1.0, enabled: true}
+  - {name: "Logistics Middle East", url: "https://news.google.com/rss/search?q=when:2d+site:logisticsmiddleeast.com&hl=en-US&gl=US&ceid=US:en", lean: trade press (Gulf logistics), stance: industry, weight: 1.0, enabled: true}
+  - {name: "Trade Arabia", url: "https://news.google.com/rss/search?q=when:2d+site:tradearabia.com&hl=en-US&gl=US&ceid=US:en", lean: business (Gulf), stance: industry, weight: 1.0, enabled: true}
+  - {name: "Arabian Business", url: "https://news.google.com/rss/search?q=when:2d+site:arabianbusiness.com&hl=en-US&gl=US&ceid=US:en", lean: business (Gulf), stance: industry, weight: 1.0, enabled: true}
+  - {name: "Gulf Business", url: "https://news.google.com/rss/search?q=when:2d+site:gulfbusiness.com&hl=en-US&gl=US&ceid=US:en", lean: business (Gulf), stance: industry, weight: 1.0, enabled: true}

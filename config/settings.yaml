@@ -32,7 +32,7 @@ ranking:
   recency_half_life_hours: 8      # score halves every N hours
   corroboration_bonus: 0.6        # per extra independent source covering the story
   keyword_boost: 0.5              # per matched priority keyword
-  priority_keywords: [gaza, palestine, west bank, israel, lebanon, iran, yemen, syria, uae, dubai, ceasefire, un security council]
+  priority_keywords: [gaza, palestine, west bank, israel, lebanon, iran, yemen, syria, uae, dubai, ceasefire, un security council, red sea, suez, hormuz, jebel ali, dp world, ad ports, container shipping, freight rates]
   muted_keywords: []
 # Two stories are merged when their titles overlap this much (0-1)
 dedupe_threshold: 0.55

@@ -1,25 +1,24 @@
 # Magazine cards
 
-Drop one JSON file per magazine issue here (e.g. `2026-12-mens-health.json`). Each story becomes a card in the app's **Magazines** filter for 60 days after the issue date.
+This repo is public, so magazine summaries are **sealed** (encrypted) before they are committed.
+Only the GitHub build, which holds the `MAGAZINE_KEY` secret, can open them, and it ships them
+only inside the password-encrypted page. Plain `*.json` files here are gitignored.
+
+To add an issue: write the JSON (format below), then run
+`python -m claude_daily seal-magazine path/to/issue.json` and commit the `.json.sealed` file.
+Cards show in the app's **Magazines** filter for 60 days after the issue date.
 
 ```json
 {
-  "magazine": "Men's Health",
-  "issue": "December 2026",
-  "date": "2026-12-01",
+  "magazine": "Men's Health", "issue": "December 2026", "date": "2026-12-01",
   "url": "optional link to the issue",
-  "stories": [
-    {
-      "title": "Card headline",
-      "section": "optional, e.g. Nutrition",
-      "summary": "2-3 sentences.",
-      "key_points": ["specific point", "specific point", "specific point"],
-      "why_it_matters": "One sentence.",
-      "details": "Optional longer write-up (a few short paragraphs, \n\n between them).",
-      "url": "optional link to the article"
-    }
-  ]
+  "stories": [{
+    "title": "Card headline", "section": "optional",
+    "summary": "2-3 sentences.",
+    "key_points": ["specific", "specific", "specific"],
+    "why_it_matters": "One sentence.",
+    "details": "Optional longer write-up, paragraphs separated by \n\n.",
+    "url": "optional"
+  }]
 }
 ```
-
-Note: this repo is public, so anything here is visible to anyone. Write summaries in your own words, never copied article text.

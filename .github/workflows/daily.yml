@@ -26,10 +26,12 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
-      - name: Restore AI briefing cache
+      - name: Restore caches (AI briefings, literature books)
         uses: actions/cache@v4
         with:
-          path: data/ai_cache.json
+          path: |
+            data/ai_cache.json
+            data/literature
           key: ai-cache-${{ github.run_id }}
           restore-keys: ai-cache-
       - name: Build feed
@@ -39,6 +41,7 @@ jobs:
           TG_SESSION: ${{ secrets.TG_SESSION }}
           FEED_PASSWORD: ${{ secrets.FEED_PASSWORD }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MAGAZINE_KEY: ${{ secrets.MAGAZINE_KEY }}
         run: |
           if [ "${{ github.event.schedule }}" = "0 4 * * *" ]; then
             python -m claude_daily run

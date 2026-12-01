@@ -4,6 +4,7 @@
   python -m claude_daily run            build the feed now: web page + digest to Saved Messages
   python -m claude_daily run --no-send  build the web page only
   python -m claude_daily run --no-telegram   news sites only (no Telegram needed)
+  python -m claude_daily seal-magazine F  encrypt a magazine summary file into content/magazines/
   python -m claude_daily check-sources  test every feed in config/sources.yaml
   python -m claude_daily schedule       stay running and build the digest daily at digest.run_at
 """
@@ -94,6 +95,8 @@ def main() -> None:
     r.add_argument("--no-telegram", action="store_true", help="skip Telegram entirely")
     r.add_argument("--open", action="store_true", help="open the web page when done")
     sub.add_parser("check-sources")
+    sm = sub.add_parser("seal-magazine", help="encrypt a magazine JSON into content/magazines/")
+    sm.add_argument("file")
     sub.add_parser("schedule")
     a = p.parse_args()
     if a.cmd == "login":
@@ -104,6 +107,10 @@ def main() -> None:
         asyncio.run(tg.export_session())
     elif a.cmd == "run":
         build(send=not a.no_send, use_telegram=not a.no_telegram, open_page=a.open)
+    elif a.cmd == "seal-magazine":
+        from .cards import MAGAZINE_DIR
+        from .sealed import seal_file
+        print("Sealed:", seal_file(a.file, MAGAZINE_DIR))
     elif a.cmd == "check-sources":
         check_sources()
     else:

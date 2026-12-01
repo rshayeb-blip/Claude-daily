@@ -77,7 +77,7 @@ def feed(stories: list[Story], top: int, briefs: dict | None = None) -> dict:
             "kw": sorted(tokens(" ".join(i.title for i in st.items)))[:25],
             "tags": sorted({s["cls"] for s in srcs}),
         })
-    return {"generated": datetime.now(timezone.utc).isoformat(), "stories": out + magazine_cards()}
+    return {"generated": datetime.now(timezone.utc).isoformat(), "stories": out + magazine_cards() + _literature()}
 
 
 MAGAZINE_DIR = ROOT / "content" / "magazines"
@@ -95,9 +95,18 @@ def magazine_cards() -> list[dict]:
 
     cutoff = datetime.now(timezone.utc) - timedelta(days=MAGAZINE_DAYS)
     out = []
-    for f in sorted(MAGAZINE_DIR.glob("*.json")):
+    files = sorted(MAGAZINE_DIR.glob("*.json")) + sorted(MAGAZINE_DIR.glob("*.json.sealed"))
+    if any(f.suffix == ".sealed" for f in files) and not os.environ.get("MAGAZINE_KEY"):
+        print("  ! Magazines: MAGAZINE_KEY secret not set, sealed issues skipped")
+    for f in files:
         try:
-            issue = json.loads(f.read_text(encoding="utf-8"))
+            if f.suffix == ".sealed":
+                if not os.environ.get("MAGAZINE_KEY"):
+                    continue
+                from .sealed import open_sealed
+                issue = json.loads(open_sealed(json.loads(f.read_text())))
+            else:
+                issue = json.loads(f.read_text(encoding="utf-8"))
             when = datetime.fromisoformat(issue.get("date", "")).replace(tzinfo=timezone.utc)
         except Exception as e:
             print(f"  ! magazine file {f.name}: {e}")
@@ -121,6 +130,15 @@ def magazine_cards() -> list[dict]:
     if out:
         print(f"  · Magazines: {len(out)} stories")
     return out
+
+
+def _literature() -> list[dict]:
+    try:
+        from .literature import passages
+        return passages()
+    except Exception as e:  # never let the reading corner break the news build
+        print(f"  ! literature: {e}")
+        return []
 
 
 def encrypt(payload: bytes, password: str) -> dict:

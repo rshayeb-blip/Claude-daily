@@ -11,9 +11,9 @@
 <title>Claude Daily</title>
 <style>
 :root{--bg:#f4f3ef;--fg:#18191a;--muted:#686c6a;--card:#fff;--line:#e3e1db;--pill:#ebe9e3;
---critical:#0b6b4f;--factual:#2f5d9e;--other:#9a6211;--telegram:#1f86c4;--industry:#7a4bb5;--fitness:#c2410c;--magazine:#be185d;--shadow:0 6px 24px rgba(0,0,0,.08)}
+--critical:#0b6b4f;--factual:#2f5d9e;--other:#9a6211;--telegram:#1f86c4;--industry:#7a4bb5;--fitness:#c2410c;--magazine:#be185d;--literature:#8b5e34;--shadow:0 6px 24px rgba(0,0,0,.08)}
 @media (prefers-color-scheme:dark){:root{--bg:#101211;--fg:#eceeed;--muted:#9ba19e;--card:#1b1e1d;--line:#2a2e2c;--pill:#232726;
---critical:#4fd0a2;--factual:#8db3f0;--other:#e4b465;--telegram:#6ac2f2;--industry:#c3a1f0;--fitness:#fb923c;--magazine:#f472b6;--shadow:0 6px 24px rgba(0,0,0,.4)}}
+--critical:#4fd0a2;--factual:#8db3f0;--other:#e4b465;--telegram:#6ac2f2;--industry:#c3a1f0;--fitness:#fb923c;--magazine:#f472b6;--literature:#d6a77a;--shadow:0 6px 24px rgba(0,0,0,.4)}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
 body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
@@ -35,7 +35,8 @@ display:flex;flex-direction:column;overflow:hidden;min-height:0;max-height:100%}
 .inner{padding:18px 18px 14px;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid currentColor;text-decoration:none;white-space:nowrap}
-.critical{color:var(--critical)}.factual{color:var(--factual)}.other{color:var(--other)}.telegram{color:var(--telegram)}.industry{color:var(--industry)}.fitness{color:var(--fitness)}.magazine{color:var(--magazine)}
+.critical{color:var(--critical)}.factual{color:var(--factual)}.other{color:var(--other)}.telegram{color:var(--telegram)}.industry{color:var(--industry)}.fitness{color:var(--fitness)}.magazine{color:var(--magazine)}.literature{color:var(--literature)}
+.lit{font-family:Georgia,'Iowan Old Style',serif;font-size:17px;line-height:1.65;color:var(--fg);white-space:pre-line;margin:0}
 .card h2{margin:0;font-size:23px;line-height:1.25;letter-spacing:-.01em}
 .sum{margin:0;color:var(--muted);font-size:15.5px;white-space:pre-line}
 .foot{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);flex:none}
@@ -75,6 +76,7 @@ display:flex;flex-direction:column;overflow:hidden;min-height:0;max-height:100%}
   <button data-f="critical">Your lean</button>
   <button data-f="telegram">Telegram</button>
   <button data-f="magazine">Magazines</button>
+  <button data-f="literature">Literature</button>
   <button data-f="fitness">Fitness & health</button>
   <button data-f="industry">Shipping & trade</button>
   <button data-f="factual">Wire / factual</button>
@@ -95,7 +97,7 @@ display:flex;flex-direction:column;overflow:hidden;min-height:0;max-height:100%}
 </div>
 <script>
 const $ = s => document.querySelector(s);
-const LABEL = {critical:"Your lean", factual:"Wire / factual", other:"Other view", telegram:"Telegram", industry:"Shipping & trade", fitness:"Fitness & health", magazine:"Magazines"};
+const LABEL = {critical:"Your lean", factual:"Wire / factual", other:"Other view", telegram:"Telegram", industry:"Shipping & trade", fitness:"Fitness & health", magazine:"Magazines", literature:"Literature"};
 let stories = [], filter = "all";
 const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}, del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -145,6 +147,7 @@ function cardHTML(s, i){
       ${b.key_points?.length ? `<div><p class="lbl">Key points</p><ul>${b.key_points.map(k => `<li>${esc(k)}</li>`).join("")}</ul></div>` : ""}
       ${b.why_it_matters ? `<div class="why"><p class="lbl">Why it matters</p><p>${esc(b.why_it_matters)}</p></div>` : ""}
       ${s.tags.includes("magazine") && s.body ? `<div><p class="lbl">In detail</p><p class="sum" style="color:var(--fg)">${esc(s.body)}</p></div>` : ""}</div>`
+    : s.tags.includes("literature") ? `<p class="lit">${esc(s.body)}</p>`
     : (s.body ? `<p class="sum">${esc(s.body)}</p>` : "");
   const angles = s.angles?.length ? `<div><p class="lbl">How others cover it</p><ul class="angles">${s.angles.map(a =>
       `<li class="${a.cls}"><b>${esc(a.name)}</b><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a></li>`).join("")}</ul></div>` : "";
@@ -155,7 +158,7 @@ function cardHTML(s, i){
     <div class="foot">
       <button class="thumb down" data-v="-1" aria-pressed="${v < 0}" aria-label="Less like this">👎</button>
       <button class="thumb" data-v="1" aria-pressed="${v > 0}" aria-label="More like this">👍</button>
-      <span>${ago(s.time)} · ${s.sources.length} source${s.sources.length > 1 ? "s" : ""}</span>
+      <span>${s.tags.includes("literature") ? "Today's reading" : `${ago(s.time)} · ${s.sources.length} source${s.sources.length > 1 ? "s" : ""}`}</span>
       ${s.url ? `<a class="open" href="${esc(s.url)}" target="_blank" rel="noopener">Open</a>` : ""}</div></div></article>`;
 }
 

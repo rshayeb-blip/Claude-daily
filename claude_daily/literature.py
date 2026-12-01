@@ -19,17 +19,20 @@ BOOKS = [
     (58585, "The Prophet", "Kahlil Gibran", "The Prophet (1923)"),
     (7164, "Gitanjali", "Rabindranath Tagore", "Gitanjali (1912)"),
     (2680, "Meditations", "Marcus Aurelius", "Meditations"),
-    (216, "Tao Te Ching", "Lao Tzu", "Tao Te Ching (Legge translation)"),
+    (216, "Tao Teh King", "Lao Tzu", "Tao Te Ching (Legge translation)"),
 ]
 PER_DAY = 6
 CACHE = DATA_DIR / "literature"
 UA = "Mozilla/5.0 (compatible; ClaudeDaily/1.0; personal reader)"
 
 
-def _fetch(book_id: int) -> str | None:
+def _fetch(book_id: int, must_title: str) -> str | None:
     path = CACHE / f"{book_id}.txt"
     if path.exists():
-        return path.read_text(encoding="utf-8", errors="replace")
+        cached = path.read_text(encoding="utf-8", errors="replace")
+        if _title_ok(cached, must_title):
+            return cached
+        path.unlink()  # a bad copy (e.g. an error page) got cached earlier
     d = "/".join(str(book_id)[:-1])  # mirror folder layout: 58585 -> 5/8/5/8/58585
     urls = [
         f"https://www.gutenberg.org/cache/epub/{book_id}/pg{book_id}.txt",
@@ -42,8 +45,11 @@ def _fetch(book_id: int) -> str | None:
     for url in urls:
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA})
-            text = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", errors="replace")
-            break
+            got = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", errors="replace")
+            if _title_ok(got, must_title):
+                text = got
+                break
+            errors.append(f"{url.split('/')[2]}: not the expected book")
         except Exception as e:
             errors.append(f"{url.split('/')[2]}: {e}")
     if text is None:
@@ -54,11 +60,14 @@ def _fetch(book_id: int) -> str | None:
     return text
 
 
-def _body(text: str, must_title: str) -> str | None:
+def _title_ok(text: str, must_title: str) -> bool:
     head = text[:20000]  # older Gutenberg files put the licence before the header
     m = re.search(r"^\s*Title:\s*(.+)$", head, re.M)
-    if not m or must_title.lower() not in m.group(1).lower():
-        print(f"  ! literature: expected '{must_title}', file says: {m.group(1).strip()[:80] if m else 'no title line'}")
+    return bool(m) and must_title.lower() in m.group(1).lower()
+
+
+def _body(text: str, must_title: str) -> str | None:
+    if not _title_ok(text, must_title):
         return None
     start = re.search(r"\*\*\* ?START OF.*?\*\*\*", text)
     end = re.search(r"\*\*\* ?END OF", text)
@@ -111,7 +120,7 @@ def _chunks(paras: list[str]) -> list[tuple[str, str]]:
 def passages() -> list[dict]:
     pool = []
     for book_id, must, author, book in BOOKS:
-        text = _fetch(book_id)
+        text = _fetch(book_id, must)
         body = _body(text, must) if text else None
         if not body:
             print(f"  ! literature: skipped {book} (download failed or title didn't match)")

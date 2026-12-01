@@ -49,7 +49,7 @@ def _fetch(book_id: int, must_title: str) -> str | None:
             if _title_ok(got, must_title):
                 text = got
                 break
-            errors.append(f"{url.split('/')[2]}: not the expected book")
+            errors.append(f"{url.split('/')[2]}: not the expected book ({got[:150]!r})")
         except Exception as e:
             errors.append(f"{url.split('/')[2]}: {e}")
     if text is None:

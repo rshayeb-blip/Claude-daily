@@ -1,5 +1,5 @@
 // Network first, so you always get the newest stories; falls back to the last copy offline.
-const CACHE = "claude-daily-v3";
+const CACHE = "claude-daily-v4";
 self.addEventListener("install", e => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", e => {

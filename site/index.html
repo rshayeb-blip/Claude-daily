@@ -85,6 +85,8 @@ background:var(--sheet);border-radius:22px 22px 0 0;display:flex;flex-direction:
     <button data-f="magazine">Magazines</button>
     <button data-f="fitness">Health</button>
     <button data-f="industry">Business</button>
+    <button data-f="finance">Finance</button>
+    <button data-f="sports">Sports</button>
     <button data-f="literature">Reading</button>
   </nav>
 </header>
@@ -144,7 +146,7 @@ function vote(s, dir){
 function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 1600); }
 
 const WORLD = ["critical","factual","other","telegram"];
-const SECTION = {magazine:"Magazines", literature:"Reading", fitness:"Health", industry:"Business"};
+const SECTION = {magazine:"Magazines", literature:"Reading", fitness:"Health", industry:"Business", finance:"Finance", sports:"Sports", tech:"Tech & science", life:"Life"};
 const ICON = {
   up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10v11M15 5l-1 5h5.5a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 18.3 21H7V10l4-7a2 2 0 0 1 4 2z"/></svg>',
   down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 14V3M9 19l1-5H4.5a2 2 0 0 1-2-2.3l1.2-7A2 2 0 0 1 5.7 3H17v11l-4 7a2 2 0 0 1-4-2z"/></svg>'};
@@ -183,7 +185,7 @@ let shown = [];
 function render(){
   shown = stories
     .filter(s => filter === "all" || (filter === "world" ? inWorld(s) : s.tags.includes(filter)))
-    .filter(s => filter !== "all" || !s.tags.includes("literature"))       // Reading has its own tab
+    .filter(s => filter !== "all" || !(s.tags.includes("literature") || s.tags.includes("sports")))  // Reading and Sports stay in their own tabs
     .filter(s => (prefs.votes[sid(s)] || 0) >= 0)
     .map(s => [s, (s.score || 0.01) * Math.exp(taste(s))])
     .sort((a, b) => b[1] - a[1]).map(x => x[0]);

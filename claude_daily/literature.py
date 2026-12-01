@@ -21,7 +21,7 @@ BOOKS = [
     (2680, "Meditations", "Marcus Aurelius", "Meditations"),
     (216, "Tao Teh King", "Lao Tzu", "Tao Te Ching (Legge translation)"),
 ]
-PER_DAY = 6
+PER_BOOK = 8  # passages per book each day (4 books -> ~32), rotating daily
 CACHE = DATA_DIR / "literature"
 UA = "Mozilla/5.0 (compatible; ClaudeDaily/1.0; personal reader)"
 
@@ -141,7 +141,11 @@ def passages() -> list[dict]:
         return []
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     rng = random.Random(int(hashlib.sha1(today.encode()).hexdigest(), 16))
-    picks = rng.sample(pool, min(PER_DAY, len(pool)))
+    picks = []
+    for bid in dict.fromkeys(p[2] for p in pool):
+        mine = [p for p in pool if p[2] == bid]
+        picks += rng.sample(mine, min(PER_BOOK, len(mine)))
+    rng.shuffle(picks)
     now = datetime.now(timezone.utc).isoformat()
     return [{
         "title": title, "url": f"https://www.gutenberg.org/ebooks/{bid}", "body": text,

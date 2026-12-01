@@ -55,9 +55,10 @@ def _fetch(book_id: int) -> str | None:
 
 
 def _body(text: str, must_title: str) -> str | None:
-    head = text[:3000]
-    m = re.search(r"^Title:\s*(.+)$", head, re.M)
+    head = text[:20000]  # older Gutenberg files put the licence before the header
+    m = re.search(r"^\s*Title:\s*(.+)$", head, re.M)
     if not m or must_title.lower() not in m.group(1).lower():
+        print(f"  ! literature: expected '{must_title}', file says: {m.group(1).strip()[:80] if m else 'no title line'}")
         return None
     start = re.search(r"\*\*\* ?START OF.*?\*\*\*", text)
     end = re.search(r"\*\*\* ?END OF", text)

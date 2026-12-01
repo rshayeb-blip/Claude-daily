@@ -64,3 +64,11 @@ sources:
   - {name: "Examine", url: "https://news.google.com/rss/search?q=when:7d+site:examine.com&hl=en-US&gl=US&ceid=US:en", lean: nutrition (research-based), stance: fitness, weight: 1.0, lookback_hours: 168, enabled: true}
   - {name: "Men's Health Fitness", url: "https://news.google.com/rss/search?q=when:7d+site:menshealth.com+fitness&hl=en-US&gl=US&ceid=US:en", lean: fitness (mainstream), stance: fitness, weight: 1.0, lookback_hours: 168, enabled: true}
   - {name: "Healthline Nutrition", url: "https://news.google.com/rss/search?q=when:7d+site:healthline.com+nutrition&hl=en-US&gl=US&ceid=US:en", lean: nutrition (mainstream), stance: fitness, weight: 1.0, lookback_hours: 168, enabled: true}
+
+  # ---------- Peptides, protein, collagen & supplement research ----------
+  - {name: "Peptides research", url: "https://news.google.com/rss/search?q=when:7d+peptides+(research+OR+study+OR+trial)&hl=en-US&gl=US&ceid=US:en", lean: topic search, stance: fitness, weight: 1.0, lookback_hours: 168, enabled: true}
+  - {name: "Collagen research", url: "https://news.google.com/rss/search?q=when:7d+collagen+(study+OR+research+OR+supplement)&hl=en-US&gl=US&ceid=US:en", lean: topic search, stance: fitness, weight: 1.0, lookback_hours: 168, enabled: true}
+  - {name: "Protein & supplements research", url: "https://news.google.com/rss/search?q=when:7d+(protein+OR+creatine+OR+supplement)+(study+OR+research)+nutrition&hl=en-US&gl=US&ceid=US:en", lean: topic search, stance: fitness, weight: 1.0, lookback_hours: 168, enabled: true}
+  - {name: "NutraIngredients", url: "https://news.google.com/rss/search?q=when:7d+site:nutraingredients.com&hl=en-US&gl=US&ceid=US:en", lean: trade press (supplements), stance: fitness, weight: 1.0, lookback_hours: 168, enabled: true}
+  - {name: "Nutritional Outlook", url: "https://news.google.com/rss/search?q=when:7d+site:nutritionaloutlook.com&hl=en-US&gl=US&ceid=US:en", lean: trade press (supplements), stance: fitness, weight: 1.0, lookback_hours: 168, enabled: true}
+  - {name: "ScienceDaily Nutrition", url: "https://www.sciencedaily.com/rss/health_medicine/nutrition.xml", lean: science news, stance: fitness, weight: 1.0, lookback_hours: 168, enabled: true}

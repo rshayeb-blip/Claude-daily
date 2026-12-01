@@ -44,13 +44,13 @@ def feed(stories: list[Story], top: int, briefs: dict | None = None) -> dict:
     from .ai import story_key
 
     briefs = briefs or {}
-    # Top stories overall, plus the best 25 of each kind so every filter has something in it.
+    # Top stories overall, plus the best 40 of each kind so every filter has something in it.
     chosen = stories[:top]
     picked = {id(x) for x in chosen}
     per_kind: dict[str, int] = {}
     for st in stories[top:]:
         kinds = {_cls(i) for i in st.items}
-        if any(per_kind.get(k, 0) < 25 for k in kinds) and id(st) not in picked:
+        if any(per_kind.get(k, 0) < 40 for k in kinds) and id(st) not in picked:
             chosen.append(st)
             picked.add(id(st))
             for k in kinds:

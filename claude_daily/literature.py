@@ -67,7 +67,11 @@ def _title_ok(text: str, must_title: str) -> bool:
         return must_title.lower() in m.group(1).lower()
     # some mirror copies have no Title: line, only "Project Gutenberg eBook of <title>"
     m = re.search(r"Project Gutenberg (?:e[Bb]ook|EBook|Etext) of ([^\n]+)", head)
-    return bool(m) and must_title.lower() in m.group(1).lower()
+    if m:
+        return must_title.lower() in m.group(1).lower()
+    # mirror copies that start straight at "*** START ... ***" then the title page
+    start = re.search(r"\*\*\* ?START OF[^\n]*", head)
+    return bool(start) and must_title.lower() in head[start.end(): start.end() + 400].lower()
 
 
 def _body(text: str, must_title: str) -> str | None:

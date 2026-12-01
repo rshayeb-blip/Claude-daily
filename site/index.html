@@ -11,9 +11,9 @@
 <title>Claude Daily</title>
 <style>
 :root{--bg:#f4f3ef;--fg:#18191a;--muted:#686c6a;--card:#fff;--line:#e3e1db;--pill:#ebe9e3;
---critical:#0b6b4f;--factual:#2f5d9e;--other:#9a6211;--telegram:#1f86c4;--industry:#7a4bb5;--shadow:0 6px 24px rgba(0,0,0,.08)}
+--critical:#0b6b4f;--factual:#2f5d9e;--other:#9a6211;--telegram:#1f86c4;--industry:#7a4bb5;--fitness:#c2410c;--shadow:0 6px 24px rgba(0,0,0,.08)}
 @media (prefers-color-scheme:dark){:root{--bg:#101211;--fg:#eceeed;--muted:#9ba19e;--card:#1b1e1d;--line:#2a2e2c;--pill:#232726;
---critical:#4fd0a2;--factual:#8db3f0;--other:#e4b465;--telegram:#6ac2f2;--industry:#c3a1f0;--shadow:0 6px 24px rgba(0,0,0,.4)}}
+--critical:#4fd0a2;--factual:#8db3f0;--other:#e4b465;--telegram:#6ac2f2;--industry:#c3a1f0;--fitness:#fb923c;--shadow:0 6px 24px rgba(0,0,0,.4)}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
 body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
@@ -35,7 +35,7 @@ display:flex;flex-direction:column;overflow:hidden;min-height:0;max-height:100%}
 .inner{padding:18px 18px 14px;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid currentColor;text-decoration:none;white-space:nowrap}
-.critical{color:var(--critical)}.factual{color:var(--factual)}.other{color:var(--other)}.telegram{color:var(--telegram)}.industry{color:var(--industry)}
+.critical{color:var(--critical)}.factual{color:var(--factual)}.other{color:var(--other)}.telegram{color:var(--telegram)}.industry{color:var(--industry)}.fitness{color:var(--fitness)}
 .card h2{margin:0;font-size:23px;line-height:1.25;letter-spacing:-.01em}
 .sum{margin:0;color:var(--muted);font-size:15.5px;white-space:pre-line}
 .foot{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);flex:none}
@@ -74,6 +74,7 @@ display:flex;flex-direction:column;overflow:hidden;min-height:0;max-height:100%}
   <button data-f="all" aria-pressed="true">All</button>
   <button data-f="critical">Your lean</button>
   <button data-f="telegram">Telegram</button>
+  <button data-f="fitness">Fitness & health</button>
   <button data-f="industry">Shipping & trade</button>
   <button data-f="factual">Wire / factual</button>
   <button data-f="other">Other view</button>
@@ -93,7 +94,7 @@ display:flex;flex-direction:column;overflow:hidden;min-height:0;max-height:100%}
 </div>
 <script>
 const $ = s => document.querySelector(s);
-const LABEL = {critical:"Your lean", factual:"Wire / factual", other:"Other view", telegram:"Telegram", industry:"Shipping & trade"};
+const LABEL = {critical:"Your lean", factual:"Wire / factual", other:"Other view", telegram:"Telegram", industry:"Shipping & trade", fitness:"Fitness & health"};
 let stories = [], filter = "all";
 const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}, del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));

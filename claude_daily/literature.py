@@ -145,6 +145,7 @@ def passages() -> list[dict]:
     now = datetime.now(timezone.utc).isoformat()
     return [{
         "title": title, "url": f"https://www.gutenberg.org/ebooks/{bid}", "body": text,
+        "dek": text.split("\n\n")[0][:240],
         "brief": None, "angles": [], "time": now,
         "sources": [{"name": f"{author} · {book}", "url": f"https://www.gutenberg.org/ebooks/{bid}",
                      "cls": "literature", "lean": "public-domain book"}],

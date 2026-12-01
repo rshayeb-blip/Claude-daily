@@ -4,6 +4,7 @@ The session file in data/ is your logged-in session: treat it like a password.
 """
 from __future__ import annotations
 
+import re
 from datetime import datetime, timedelta, timezone
 
 from .config import DATA_DIR, telegram_credentials, telegram_session_string
@@ -57,7 +58,10 @@ async def export_session() -> None:
 
 def _title(text: str) -> str:
     first = next((ln.strip() for ln in text.splitlines() if ln.strip()), "")
-    return first if len(first) <= 160 else first[:157].rstrip() + "..."
+    if len(first) > 140:  # long first line: use its first sentence
+        m = re.match(r"(.{30,140}?[.!?])\s", first + " ")
+        first = m.group(1) if m else first[:137].rsplit(" ", 1)[0] + "…"
+    return first
 
 
 def _link(entity, msg_id: int) -> str:

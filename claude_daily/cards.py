@@ -6,6 +6,7 @@ page can live on a public URL while only someone with the password can read the 
 from __future__ import annotations
 
 import base64
+import re
 import json
 import os
 import secrets
@@ -30,6 +31,30 @@ def _text(item) -> str:
     if text.startswith(item.title):  # Telegram posts and some feeds repeat the headline
         text = text[len(item.title):].lstrip(" .:-\n")
     return text
+
+
+_PICTO = re.compile("[\U0001F000-\U0001FAFF\U00002600-\U000027BF\U0001F1E6-\U0001F1FF\u2190-\u21FF\u2B00-\u2BFF\uFE0F\u200D]+")
+
+
+def clean_title(t: str) -> str:
+    """Headlines without emoji, flags or 'BREAKING:' style prefixes."""
+    t = _PICTO.sub("", t)
+    t = re.sub(r"^\s*(breaking|urgent|just in|update|exclusive)\s*[:|\-–]+\s*", "", t, flags=re.I)
+    return re.sub(r"\s+", " ", t).strip(" -–|:•*")
+
+
+def dek(text: str, n: int = 230) -> str:
+    """A short, punchy summary: the first sentence or two."""
+    text = _PICTO.sub("", re.sub(r"\s+", " ", text)).strip()
+    sents = re.split(r"(?<=[.!?])\s+(?=[A-Z\"“‘])", text)
+    out = ""
+    for snt in sents:
+        if out and len(out) + len(snt) > n:
+            break
+        out = (out + " " + snt).strip()
+        if len(out) >= 120:
+            break
+    return out if len(out) <= n + 40 else _trim(out, n)
 
 
 def _trim(text: str, n: int) -> str:
@@ -71,7 +96,8 @@ def feed(stories: list[Story], top: int, briefs: dict | None = None) -> dict:
                 angles.append({"name": it.source, "title": it.title, "url": it.url, "cls": _cls(it)})
         body = max((_text(i) for i in st.items), key=len, default="")
         out.append({
-            "title": lead.title, "url": lead.url, "body": _trim(body, 900),
+            "title": clean_title(lead.title) or lead.title, "url": lead.url, "body": _trim(body, 900),
+            "dek": dek(body) if body else "",
             "brief": briefs.get(story_key(st)), "angles": angles,
             "time": st.latest.isoformat(), "sources": srcs, "score": round(st.score, 4),
             "kw": sorted(tokens(" ".join(i.title for i in st.items)))[:25],
@@ -120,7 +146,7 @@ def magazine_cards() -> list[dict]:
             url = st.get("url") or issue.get("url") or ""
             name = label + (f" · {st['section']}" if st.get("section") else "")
             out.append({
-                "title": st["title"], "url": url, "body": st.get("details", ""),
+                "title": st["title"], "url": url, "body": st.get("details", ""), "dek": st.get("summary", ""),
                 "brief": {"summary": st.get("summary", ""), "key_points": st.get("key_points", []),
                           "why_it_matters": st.get("why_it_matters", "")},
                 "angles": [], "time": when.isoformat(),

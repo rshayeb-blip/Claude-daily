@@ -91,11 +91,11 @@ def _prophet(paras: list[str]) -> list[tuple[str, str]]:
     """The Prophet: one passage per 'Speak to us of X' sermon."""
     out, title, buf = [], None, []
     for p in paras:
-        m = re.search(r"[Ss]peak (?:to us |unto us )?of ([A-Z][\w ]+?)[.,]", p.replace("\n", " "))
+        m = re.search(r"[Ss]peak (?:to us |unto us )?of ([A-Za-z][\w ]+?)[.,]", p.replace("\n", " ").replace("_", ""))
         if m:
             if title and buf:
                 out.append((f"On {title}", "\n\n".join(buf)))
-            title, buf = m.group(1).strip(), []
+            title, buf = m.group(1).strip().title(), []
             continue
         if title:
             buf.append(p)
@@ -134,7 +134,7 @@ def passages() -> list[dict]:
             print(f"  ! literature: skipped {book} (download failed or title didn't match)")
             continue
         paras = _paras(body)
-        found = _prophet(paras) if book_id == 58585 else _chunks(paras)
+        found = (_prophet(paras) if book_id == 58585 else []) or _chunks(paras)
         print(f"  · Literature: {book}: {len(found)} passages")
         pool += [(author, book, book_id, t, b) for t, b in found]
     if not pool:

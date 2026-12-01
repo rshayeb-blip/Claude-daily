@@ -63,6 +63,10 @@ def _fetch(book_id: int, must_title: str) -> str | None:
 def _title_ok(text: str, must_title: str) -> bool:
     head = text[:20000]  # older Gutenberg files put the licence before the header
     m = re.search(r"^\s*Title:\s*(.+)$", head, re.M)
+    if m:
+        return must_title.lower() in m.group(1).lower()
+    # some mirror copies have no Title: line, only "Project Gutenberg eBook of <title>"
+    m = re.search(r"Project Gutenberg (?:e[Bb]ook|EBook|Etext) of ([^\n]+)", head)
     return bool(m) and must_title.lower() in m.group(1).lower()
 
 

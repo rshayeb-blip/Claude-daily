@@ -4,6 +4,7 @@
 #   critical  = reports Gaza as genocide / occupation-focused (your view)
 #   factual   = wire-style, minimal framing; use it to check facts
 #   other     = a different perspective, kept so you can see what the other side says
+# lookback_hours: optional, how far back to look for this source (slower sites like fitness magazines)
 # weight: how much the ranker trusts/boosts it (1.0 = normal)
 # +972 and Electronic Intifada block automated readers, so they go through Google News.
 # Run `python -m claude_daily check-sources` to see which feeds respond.
@@ -55,11 +56,11 @@ sources:
   - {name: "Gulf Business", url: "https://news.google.com/rss/search?q=when:2d+site:gulfbusiness.com&hl=en-US&gl=US&ceid=US:en", lean: business (Gulf), stance: industry, weight: 1.0, enabled: true}
 
   # ---------- Fitness, training, nutrition & recovery (BoxLife and similar, from your LinkedIn) ----------
-  - {name: "BoxLife Magazine", url: "https://news.google.com/rss/search?q=when:7d+%22boxlife%22+OR+site:boxlifemagazine.com&hl=en-US&gl=US&ceid=US:en", lean: fitness (CrossFit/functional), stance: fitness, weight: 1.0, enabled: true}
-  - {name: "Morning Chalk Up", url: "https://news.google.com/rss/search?q=when:7d+site:morningchalkup.com&hl=en-US&gl=US&ceid=US:en", lean: fitness (CrossFit news), stance: fitness, weight: 1.0, enabled: true}
-  - {name: "BarBend", url: "https://news.google.com/rss/search?q=when:7d+site:barbend.com&hl=en-US&gl=US&ceid=US:en", lean: fitness (strength), stance: fitness, weight: 1.0, enabled: true}
-  - {name: "Breaking Muscle", url: "https://news.google.com/rss/search?q=when:7d+site:breakingmuscle.com&hl=en-US&gl=US&ceid=US:en", lean: fitness (training), stance: fitness, weight: 1.0, enabled: true}
-  - {name: "Stronger by Science", url: "https://news.google.com/rss/search?q=when:7d+site:strongerbyscience.com&hl=en-US&gl=US&ceid=US:en", lean: fitness (research-based), stance: fitness, weight: 1.0, enabled: true}
-  - {name: "Examine", url: "https://news.google.com/rss/search?q=when:7d+site:examine.com&hl=en-US&gl=US&ceid=US:en", lean: nutrition (research-based), stance: fitness, weight: 1.0, enabled: true}
-  - {name: "Men's Health Fitness", url: "https://news.google.com/rss/search?q=when:7d+site:menshealth.com+fitness&hl=en-US&gl=US&ceid=US:en", lean: fitness (mainstream), stance: fitness, weight: 1.0, enabled: true}
-  - {name: "Healthline Nutrition", url: "https://news.google.com/rss/search?q=when:7d+site:healthline.com+nutrition&hl=en-US&gl=US&ceid=US:en", lean: nutrition (mainstream), stance: fitness, weight: 1.0, enabled: true}
+  - {name: "BoxLife Magazine", url: "https://news.google.com/rss/search?q=when:7d+%22boxlife%22+OR+site:boxlifemagazine.com&hl=en-US&gl=US&ceid=US:en", lean: fitness (CrossFit/functional), stance: fitness, weight: 1.0, lookback_hours: 168, enabled: true}
+  - {name: "Morning Chalk Up", url: "https://news.google.com/rss/search?q=when:7d+site:morningchalkup.com&hl=en-US&gl=US&ceid=US:en", lean: fitness (CrossFit news), stance: fitness, weight: 1.0, lookback_hours: 168, enabled: true}
+  - {name: "BarBend", url: "https://news.google.com/rss/search?q=when:7d+site:barbend.com&hl=en-US&gl=US&ceid=US:en", lean: fitness (strength), stance: fitness, weight: 1.0, lookback_hours: 168, enabled: true}
+  - {name: "Breaking Muscle", url: "https://news.google.com/rss/search?q=when:7d+site:breakingmuscle.com&hl=en-US&gl=US&ceid=US:en", lean: fitness (training), stance: fitness, weight: 1.0, lookback_hours: 168, enabled: true}
+  - {name: "Stronger by Science", url: "https://news.google.com/rss/search?q=when:7d+site:strongerbyscience.com&hl=en-US&gl=US&ceid=US:en", lean: fitness (research-based), stance: fitness, weight: 1.0, lookback_hours: 168, enabled: true}
+  - {name: "Examine", url: "https://news.google.com/rss/search?q=when:7d+site:examine.com&hl=en-US&gl=US&ceid=US:en", lean: nutrition (research-based), stance: fitness, weight: 1.0, lookback_hours: 168, enabled: true}
+  - {name: "Men's Health Fitness", url: "https://news.google.com/rss/search?q=when:7d+site:menshealth.com+fitness&hl=en-US&gl=US&ceid=US:en", lean: fitness (mainstream), stance: fitness, weight: 1.0, lookback_hours: 168, enabled: true}
+  - {name: "Healthline Nutrition", url: "https://news.google.com/rss/search?q=when:7d+site:healthline.com+nutrition&hl=en-US&gl=US&ceid=US:en", lean: nutrition (mainstream), stance: fitness, weight: 1.0, lookback_hours: 168, enabled: true}

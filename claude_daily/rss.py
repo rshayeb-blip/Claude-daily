@@ -60,7 +60,9 @@ def fetch_all(sources: list[dict], lookback_hours: int, only_enabled: bool = Tru
     since = datetime.now(timezone.utc) - timedelta(hours=lookback_hours)
     chosen = [s for s in sources if s.get("enabled", True) or not only_enabled]
     with ThreadPoolExecutor(max_workers=8) as pool:
-        results = list(pool.map(lambda s: fetch_source(s, since), chosen))
+        results = list(pool.map(
+            lambda s: fetch_source(s, datetime.now(timezone.utc) - timedelta(hours=int(s.get("lookback_hours", lookback_hours)))),
+            chosen))
     if cap:
         results = [(s, sorted(i, key=lambda x: x.published, reverse=True)[:cap], e) for s, i, e in results]
     return results

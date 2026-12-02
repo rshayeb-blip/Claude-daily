@@ -76,15 +76,17 @@ background:var(--sheet);border-radius:22px 22px 0 0;display:flex;flex-direction:
 #lock button{font:inherit;font-weight:600;padding:12px;border:0;border-radius:12px;background:var(--accent);color:#fff}
 #lock p{color:var(--muted);font-size:14px}#lock .err{color:#b3261e}
 /* open Fold / wide screens: headlines on both sides, the chosen story in the middle */
-.wide{display:grid;grid-template-columns:minmax(0,27%) minmax(0,1fr) minmax(0,27%);margin:0 -28px}
-.wide .side{padding:0 18px;min-width:0}
+.wide{display:grid;grid-template-columns:minmax(0,27%) minmax(0,1fr) minmax(0,27%);margin:0 -28px;height:calc(100dvh - var(--hdr,100px))}
+.wide .side{padding:0 18px;min-width:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+main:has(.wide){padding-bottom:0}
+.wide .colhd{position:sticky;top:0;z-index:1;background:var(--bg);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:12px 0 8px;border-bottom:1px solid var(--line)}
 .wide .side:first-child{border-right:1px solid var(--line)}.wide .side:last-child{border-left:1px solid var(--line)}
 .wide .row{padding:14px 0;gap:5px;cursor:pointer}
 .wide .row h2{font-size:15.5px;line-height:1.32;-webkit-line-clamp:4;font-weight:500}
 .wide .row .dek,.wide .row .thumb,.wide .row .lean{display:none}
 .wide .row .meta{font-size:12px}
 .wide .row.sel{background:var(--sel);margin:0 -18px;padding:14px 18px 14px 15px;border-left:3px solid var(--accent)}
-#reader{position:sticky;top:var(--hdr,100px);align-self:start;max-height:calc(100vh - var(--hdr,100px));overflow:auto;background:var(--panel);
+#reader{height:100%;overflow:auto;overscroll-behavior:contain;background:var(--panel);
   padding:26px 30px 30px;display:flex;flex-direction:column;gap:16px}
 #reader h3{font-size:24px;line-height:1.25;letter-spacing:-.01em;font-weight:550}
 #reader .hook{font-family:'Bitstream Charter',Charter,'Iowan Old Style',Georgia,serif;font-size:15.5px;line-height:1.6;color:var(--fg);
@@ -237,8 +239,20 @@ function render(){
   if (filter === "all") shown = mixAll(shown);
   if (!shown.length) { $("#list").innerHTML = `<p class="empty">Nothing here right now.</p>`; return; }
   if (wideMQ.matches) {
-    const rows = shown.map(rowHTML);
-    $("#list").innerHTML = `<div class="wide"><div class="side">${rows.filter((_, i) => i % 2 === 0).join("")}</div><article id="reader"></article><div class="side">${rows.filter((_, i) => i % 2 === 1).join("")}</div></div>`;
+    // Two different scrollers: on For you, news on the left and every other section on the right;
+    // on a section tab, its top stories on the left and the newest on the right (no story in both).
+    let L, R, lh, rh;
+    if (filter === "all") {
+      const isNews = s => !Object.keys(SECTION).some(k => s.tags.includes(k));
+      L = shown.filter(isNews); R = shown.filter(s => !isNews(s)); lh = "News"; rh = "From your sections";
+    } else {
+      const half = Math.ceil(shown.length / 2);
+      L = shown.slice(0, half);
+      R = shown.slice(half).sort((a, b) => new Date(b.time) - new Date(a.time));
+      lh = "Top stories"; rh = "More, newest first";
+    }
+    const rowsOf = xs => xs.map(s => rowHTML(s, shown.indexOf(s))).join("");
+    $("#list").innerHTML = `<div class="wide"><div class="side"><p class="colhd">${lh}</p>${rowsOf(L)}</div><article id="reader"></article><div class="side"><p class="colhd">${rh}</p>${rowsOf(R)}</div></div>`;
     document.documentElement.style.setProperty("--hdr", document.querySelector("header").offsetHeight + "px");
     showReader(shown.includes(sel) ? sel : shown[0], true);
   } else {

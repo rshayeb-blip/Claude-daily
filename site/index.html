@@ -198,11 +198,12 @@ function openSheet(s){
   current = s;
   const b = s.brief && s.brief.summary ? s.brief : null, lit = s.tags.includes("literature");
   const top = lit ? s.body : (b ? b.summary : (s.dek || s.body));
-  const rest = !lit && s.body && s.body !== top && !s.body.startsWith(top) ? s.body : (!lit && s.body && s.body.length > top.length + 40 ? s.body.slice(top.length).trim() : "");
+  const hasPts = b && b.key_points && b.key_points.length;
+  const rest = lit || hasPts ? "" : (s.body && s.body !== top && !s.body.startsWith(top) ? s.body : (s.body && s.body.length > (top || "").length + 40 ? s.body.slice((top || "").length).trim() : ""));
   $("#sbody").innerHTML = `
     <div class="kick"><span class="dot"></span>${esc(kicker(s))}<span class="t">${esc(when(s))}</span></div>
     <h3>${esc(s.title)}</h3>
-    <p class="hook${lit ? " lit" : ""}">${esc(top)}</p>
+    ${top ? `<p class="hook${lit ? " lit" : ""}">${esc(top)}</p>` : `<p class="more">${esc((s.sources[0]?.name || "This outlet").replace(/ \(via Google News\)/, ""))} doesn't share a preview of this story. Tap Read article to open it.</p>`}
     ${b && b.key_points?.length ? `<div><p class="lbl">Key points</p><ul>${b.key_points.map(k => `<li>${esc(k)}</li>`).join("")}</ul></div>` : ""}
     ${b && b.why_it_matters ? `<div class="why">${esc(b.why_it_matters)}</div>` : ""}
     ${rest ? `<div><p class="lbl">More</p><p class="more">${esc(rest)}</p></div>` : ""}

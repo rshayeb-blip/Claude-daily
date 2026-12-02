@@ -57,6 +57,33 @@ def dek(text: str, n: int = 230) -> str:
     return out if len(out) <= n + 40 else _trim(out, n)
 
 
+_SENT = re.compile(r"(?<=[.!?])[\"”’]?\s+(?=[A-Z\"“‘])")
+
+
+def auto_brief(st, body: str) -> dict | None:
+    """A free, no-AI briefing: the outlet's own summary as the hook, plus the next few
+    informative sentences of the article as key points."""
+    lead_sum = max((i.summary for i in st.items if len(i.summary) > 60 and not i.summary.startswith(i.title)),
+                   key=len, default="")
+    summary = dek(lead_sum, 260) if lead_sum else dek(body, 260)
+    if not summary:
+        return None
+    seen = set(tokens(summary))
+    points = []
+    for snt in _SENT.split(body):
+        snt = snt.strip()
+        if not (60 <= len(snt) <= 240) or snt in summary:
+            continue
+        t = set(tokens(snt))
+        if not t or len(t & seen) / len(t) > 0.6:  # skip sentences that repeat the summary
+            continue
+        points.append(snt)
+        seen |= t
+        if len(points) == 3:
+            break
+    return {"summary": summary, "key_points": points, "why_it_matters": ""}
+
+
 def _trim(text: str, n: int) -> str:
     if len(text) <= n:
         return text
@@ -83,6 +110,9 @@ def feed(stories: list[Story], top: int, briefs: dict | None = None) -> dict:
     for st in chosen[:top]:
         for k in {_cls(i) for i in st.items}:
             per_kind[k] = per_kind.get(k, 0)
+    if os.environ.get("CLAUDE_DAILY_NO_ENRICH") != "1":
+        from .enrich import enrich
+        enrich([i for st in chosen for i in st.items[:3]])
     out = []
     for st in chosen:
         lead = st.lead
@@ -95,14 +125,23 @@ def feed(stories: list[Story], top: int, briefs: dict | None = None) -> dict:
             if it is not lead and it.title.lower() != lead.title.lower() and len(angles) < 4:
                 angles.append({"name": it.source, "title": it.title, "url": it.url, "cls": _cls(it)})
         body = max((_text(i) for i in st.items), key=len, default="")
+        brief = briefs.get(story_key(st)) or auto_brief(st, body)
         out.append({
             "title": clean_title(lead.title) or lead.title, "url": lead.url, "body": _trim(body, 900),
             "dek": dek(body) if body else "",
-            "brief": briefs.get(story_key(st)), "angles": angles,
+            "brief": brief, "angles": angles,
             "time": st.latest.isoformat(), "sources": srcs, "score": round(st.score, 4),
             "kw": sorted(tokens(" ".join(i.title for i in st.items)))[:25],
             "tags": sorted({s["cls"] for s in srcs}),
         })
+    cov: dict[str, list[int]] = {}
+    for o in out:
+        for t in o["tags"]:
+            c = cov.setdefault(t, [0, 0, 0])
+            c[0] += 1
+            c[1] += bool(o["brief"] and o["brief"]["summary"])
+            c[2] += bool(o["brief"] and o["brief"]["key_points"])
+    print("  · Popups (stories / with summary / with key points): " + ", ".join(f"{k} {a}/{b}/{c}" for k, (a, b, c) in sorted(cov.items())))
     return {"generated": datetime.now(timezone.utc).isoformat(), "stories": out + magazine_cards() + _literature()}
 
 

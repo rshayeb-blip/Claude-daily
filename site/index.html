@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1a1a1a">
+<meta name="theme-color" content="#f1e8d8">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Claude Daily</title>
 <style>
-:root{color-scheme:dark;--bg:#1a1a1a;--sheet:#222;--fg:#f0f0f0;--fg2:#bdbdbd;--muted:#8a8a8a;--line:#2f2f2f;--pill:#2a2a2a;--accent:#5ec2a0;
---lean1:#4fd0a2;--lean2:#8db3f0;--lean3:#e4b465;--lean4:#6ac2f2}
+:root{color-scheme:light;--bg:#f1e8d8;--sheet:#f8f1e4;--fg:#2e261d;--fg2:#54483a;--muted:#8b7c69;--line:#dfd2bc;--pill:#e8dcc6;--accent:#a0522d;
+--sel:#e8dcc6;--panel:#f8f1e4;--box:#efe4d0;--lean1:#2f8f6b;--lean2:#4a74b8;--lean3:#c08a2e;--lean4:#3b93c4}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--bg);color:var(--fg);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
@@ -40,16 +40,16 @@ main{padding:0 20px 40px;max-width:1100px;margin:0 auto}
 .lean i{display:block;height:100%}
 .thumb{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--fg2);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .thumb svg{width:17px;height:17px}
-.thumb[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#111}
+.thumb[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 .thumb.down[aria-pressed=true]{background:#c0392b;border-color:#c0392b;color:#fff}
 .empty{color:var(--muted);text-align:center;padding:60px 0}
 /* pop-up summary */
-#scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+#scrim{position:fixed;inset:0;background:rgba(46,38,29,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
 #scrim.on{opacity:1;pointer-events:auto}
 #sheet{position:fixed;left:50%;bottom:0;width:min(720px,100%);max-height:86vh;transform:translate(-50%,105%);transition:transform .25s ease;z-index:21;
-background:var(--sheet);border-radius:22px 22px 0 0;display:flex;flex-direction:column;box-shadow:0 -10px 40px rgba(0,0,0,.5)}
+background:var(--sheet);border-radius:22px 22px 0 0;display:flex;flex-direction:column;box-shadow:0 -10px 40px rgba(46,38,29,.25)}
 #sheet.on{transform:translate(-50%,0)}
-#sheet .grab{width:44px;height:5px;border-radius:3px;background:#555;margin:10px auto 4px;flex:none}
+#sheet .grab{width:44px;height:5px;border-radius:3px;background:#c9b99f;margin:10px auto 4px;flex:none}
 #sheet .body{overflow:auto;padding:10px 22px 22px;display:flex;flex-direction:column;gap:14px}
 #sheet h3{font-size:22px;line-height:1.28;letter-spacing:-.01em;font-weight:550}
 #sheet .hook{font-size:17.5px;line-height:1.55;color:var(--fg)}
@@ -73,8 +73,8 @@ background:var(--sheet);border-radius:22px 22px 0 0;display:flex;flex-direction:
 #lock form{width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px;text-align:center}
 #lock img{width:72px;height:72px;border-radius:18px;margin:0 auto}
 #lock input{font:inherit;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--pill);color:var(--fg)}
-#lock button{font:inherit;font-weight:600;padding:12px;border:0;border-radius:12px;background:var(--accent);color:#111}
-#lock p{color:var(--muted);font-size:14px}#lock .err{color:#e57373}
+#lock button{font:inherit;font-weight:600;padding:12px;border:0;border-radius:12px;background:var(--accent);color:#fff}
+#lock p{color:var(--muted);font-size:14px}#lock .err{color:#b3261e}
 /* open Fold / wide screens: headlines on both sides, the chosen story in the middle */
 .wide{display:grid;grid-template-columns:minmax(0,27%) minmax(0,1fr) minmax(0,27%);margin:0 -28px}
 .wide .side{padding:0 18px;min-width:0}
@@ -83,14 +83,14 @@ background:var(--sheet);border-radius:22px 22px 0 0;display:flex;flex-direction:
 .wide .row h2{font-size:15.5px;line-height:1.32;-webkit-line-clamp:4;font-weight:500}
 .wide .row .dek,.wide .row .thumb,.wide .row .lean{display:none}
 .wide .row .meta{font-size:12px}
-.wide .row.sel{background:#262626;margin:0 -18px;padding:14px 18px 14px 15px;border-left:3px solid var(--accent)}
-#reader{position:sticky;top:var(--hdr,100px);align-self:start;max-height:calc(100vh - var(--hdr,100px));overflow:auto;background:#212121;
+.wide .row.sel{background:var(--sel);margin:0 -18px;padding:14px 18px 14px 15px;border-left:3px solid var(--accent)}
+#reader{position:sticky;top:var(--hdr,100px);align-self:start;max-height:calc(100vh - var(--hdr,100px));overflow:auto;background:var(--panel);
   padding:26px 30px 30px;display:flex;flex-direction:column;gap:16px}
 #reader h3{font-size:24px;line-height:1.25;letter-spacing:-.01em;font-weight:550}
-#reader .hook{font-family:'Bitstream Charter',Charter,'Iowan Old Style',Georgia,serif;font-size:15.5px;line-height:1.6;color:#e4e4e4;
+#reader .hook{font-family:'Bitstream Charter',Charter,'Iowan Old Style',Georgia,serif;font-size:15.5px;line-height:1.6;color:var(--fg);
   border-left:3px solid var(--accent);padding-left:16px}
 #reader .hook.lit{font-style:normal;white-space:pre-line;text-align:justify;hyphens:auto;-webkit-hyphens:auto;border:0;padding:0}
-#reader .pts{background:#1b1b1b;border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+#reader .pts{background:var(--box);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
 #reader ul{padding-left:20px;display:flex;flex-direction:column;gap:6px;color:var(--fg2);font-size:14px}
 #reader li::marker{color:var(--accent)}
 #reader .rfoot{display:flex;gap:10px;align-items:center;padding-top:6px}
@@ -213,15 +213,28 @@ function markRead(s){
   const cut = Date.now() - 3 * 86400e3; for (const k in reads) if (reads[k] < cut) delete reads[k];
   try { localStorage.setItem("reads", JSON.stringify(reads)); } catch(e) {}
 }
+// For you: a mix of every section, taking turns (news gets two turns per round)
+function mixAll(list){
+  const secOf = s => Object.keys(SECTION).find(k => s.tags.includes(k)) || "world";
+  const groups = {}; list.forEach(s => (groups[secOf(s)] ||= []).push(s));
+  const order = ["world", "finance", "industry", "world", "fitness", "sports", "tech", "magazine", "world", "life", "literature"];
+  const out = [];
+  while (out.length < list.length) {
+    let added = false;
+    for (const k of order) { const g = groups[k]; if (g && g.length) { out.push(g.shift()); added = true; } }
+    if (!added) { for (const k in groups) out.push(...groups[k]); break; }
+  }
+  return out;
+}
 function render(){
   shown = stories
     .filter(s => filter === "all" || (filter === "world" ? inWorld(s) : s.tags.includes(filter)))
-    .filter(s => filter !== "all" || !(s.tags.includes("literature") || s.tags.every(t => t === "sports")))  // Reading and sports-only stories stay in their own tabs; big stories sports sites also cover still show
     .filter(s => (prefs.votes[sid(s)] || 0) >= 0)
     .map(s => [s, (s.score || 0.01) * Math.exp(taste(s))])
     .map(([s, v]) => [s, readAt(s) && Date.now() - readAt(s) > 3600e3 ? v * 0.05 : v])  // stories you already opened sink on later refreshes
     .sort((a, b) => b[1] - a[1]).map(x => x[0])
     .filter((s, i, arr) => arr.findIndex(o => normT(o.title) === normT(s.title)) === i);  // never show the same headline twice
+  if (filter === "all") shown = mixAll(shown);
   if (!shown.length) { $("#list").innerHTML = `<p class="empty">Nothing here right now.</p>`; return; }
   if (wideMQ.matches) {
     const rows = shown.map(rowHTML);

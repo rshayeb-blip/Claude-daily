@@ -75,6 +75,26 @@ background:var(--sheet);border-radius:22px 22px 0 0;display:flex;flex-direction:
 #lock input{font:inherit;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--pill);color:var(--fg)}
 #lock button{font:inherit;font-weight:600;padding:12px;border:0;border-radius:12px;background:var(--accent);color:#111}
 #lock p{color:var(--muted);font-size:14px}#lock .err{color:#e57373}
+/* open Fold / wide screens: headlines on both sides, the chosen story in the middle */
+.wide{display:grid;grid-template-columns:minmax(0,27%) minmax(0,1fr) minmax(0,27%);margin:0 -28px}
+.wide .side{padding:0 18px;min-width:0}
+.wide .side:first-child{border-right:1px solid var(--line)}.wide .side:last-child{border-left:1px solid var(--line)}
+.wide .row{padding:14px 0;gap:5px;cursor:pointer}
+.wide .row h2{font-size:15.5px;line-height:1.32;-webkit-line-clamp:4}
+.wide .row .dek,.wide .row .thumb,.wide .row .lean{display:none}
+.wide .row .meta{font-size:12px}
+.wide .row.sel{background:#262626;margin:0 -18px;padding:14px 18px 14px 15px;border-left:3px solid var(--accent)}
+#reader{position:sticky;top:var(--hdr,100px);align-self:start;max-height:calc(100vh - var(--hdr,100px));overflow:auto;background:#212121;
+  padding:26px 30px 30px;display:flex;flex-direction:column;gap:16px}
+#reader h3{font-size:27px;line-height:1.22;letter-spacing:-.018em;font-weight:800}
+#reader .hook{font-family:'Bitstream Charter',Charter,'Iowan Old Style',Georgia,serif;font-size:19.5px;line-height:1.65;color:#ececec;
+  border-left:3px solid var(--accent);padding-left:16px}
+#reader .hook.lit{font-style:italic;white-space:pre-line;border:0;padding:0}
+#reader .pts{background:#1b1b1b;border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+#reader ul{padding-left:20px;display:flex;flex-direction:column;gap:7px;color:var(--fg2);font-size:15.5px}
+#reader li::marker{color:var(--accent)}
+#reader .rfoot{display:flex;gap:10px;align-items:center;padding-top:6px}
+#reader .rfoot .sp{flex:1}
 @media (min-width:700px){main{padding:0 28px 40px}.top,nav{padding-left:28px;padding-right:28px}.row h2{font-size:21px}}
 </style>
 </head>
@@ -201,31 +221,56 @@ function render(){
     .map(([s, v]) => [s, readAt(s) && Date.now() - readAt(s) > 3600e3 ? v * 0.05 : v])  // stories you already opened sink on later refreshes
     .sort((a, b) => b[1] - a[1]).map(x => x[0])
     .filter((s, i, arr) => arr.findIndex(o => normT(o.title) === normT(s.title)) === i);  // never show the same headline twice
-  $("#list").innerHTML = shown.length ? shown.map(rowHTML).join("") : `<p class="empty">Nothing here right now.</p>`;
+  if (!shown.length) { $("#list").innerHTML = `<p class="empty">Nothing here right now.</p>`; return; }
+  if (wideMQ.matches) {
+    const rows = shown.map(rowHTML);
+    $("#list").innerHTML = `<div class="wide"><div class="side">${rows.filter((_, i) => i % 2 === 0).join("")}</div><article id="reader"></article><div class="side">${rows.filter((_, i) => i % 2 === 1).join("")}</div></div>`;
+    document.documentElement.style.setProperty("--hdr", document.querySelector("header").offsetHeight + "px");
+    showReader(shown.includes(sel) ? sel : shown[0], true);
+  } else {
+    $("#list").innerHTML = shown.map(rowHTML).join("");
+  }
 }
 
 // ---- pop-up summary ----
 let current = null;
-function openSheet(s){
-  current = s; markRead(s);
+function detail(s){
   const b = s.brief && s.brief.summary ? s.brief : null, lit = s.tags.includes("literature");
   const top = lit ? s.body : (b ? b.summary : (s.dek || s.body));
   const hasPts = b && b.key_points && b.key_points.length;
   const rest = lit || hasPts ? "" : (s.body && s.body !== top && !s.body.startsWith(top) ? s.body : (s.body && s.body.length > (top || "").length + 40 ? s.body.slice((top || "").length).trim() : ""));
-  $("#sbody").innerHTML = `
+  const body = `
     <div class="kick"><span class="dot"></span>${esc(kicker(s))}<span class="t">${esc(when(s))}</span></div>
     <h3>${esc(s.title)}</h3>
     ${top ? `<p class="hook${lit ? " lit" : ""}">${esc(top)}</p>` : `<p class="more">${esc((s.sources[0]?.name || "This outlet").replace(/ \(via Google News\)/, ""))} doesn't share a preview of this story. Tap Read article to open it.</p>`}
-    ${b && b.key_points?.length ? `<div><p class="lbl">Key points</p><ul>${b.key_points.map(k => `<li>${esc(k)}</li>`).join("")}</ul></div>` : ""}
+    ${hasPts ? `<div class="pts"><p class="lbl">Key points</p><ul>${b.key_points.map(k => `<li>${esc(k)}</li>`).join("")}</ul></div>` : ""}
     ${b && b.why_it_matters ? `<div class="why">${esc(b.why_it_matters)}</div>` : ""}
     ${rest ? `<div><p class="lbl">More</p><p class="more">${esc(rest)}</p></div>` : ""}
     ${s.angles?.length ? `<div><p class="lbl">How others cover it</p><ul class="angles">${s.angles.map(a => `<li><b>${esc(a.name.replace(/ \(via Google News\)/, ""))}</b><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a></li>`).join("")}</ul></div>` : ""}
     <p class="lbl" style="margin:0">${esc(srcLine(s))}</p>`;
-  $("#sfoot").innerHTML = thumbs(s) + `<span class="sp"></span>` + (s.url ? `<a class="open" href="${esc(s.url)}" target="_blank" rel="noopener">${lit ? "Read the book" : "Read article"}</a>` : "");
+  const foot = thumbs(s) + `<span class="sp"></span>` + (s.url ? `<a class="open" href="${esc(s.url)}" target="_blank" rel="noopener">${lit ? "Read the book" : "Read article"}</a>` : "");
+  return {body, foot};
+}
+function openSheet(s){
+  current = s; markRead(s);
+  const d = detail(s);
+  $("#sbody").innerHTML = d.body; $("#sfoot").innerHTML = d.foot;
   $("#sbody").scrollTop = 0;
   $("#scrim").classList.add("on"); $("#sheet").classList.add("on");
   history.pushState({sheet:1}, "");
 }
+// ---- open Fold: centre reader ----
+const wideMQ = matchMedia("(min-width: 760px)");
+let sel = null;
+function showReader(s, auto){
+  sel = s; if (!s) return;
+  if (!auto) markRead(s);  // the story shown by default isn't counted as read
+  const d = detail(s);
+  $("#reader").innerHTML = d.body + `<div class="rfoot">${d.foot.replace('<span class="sp"></span>', "").replace(/(<a class="open")/, '<span class="sp"></span>$1')}</div>`;
+  $("#reader").scrollTop = 0;
+  document.querySelectorAll(".wide .row").forEach(r => r.classList.toggle("sel", shown[+r.dataset.i] === s));
+}
+wideMQ.addEventListener("change", () => { closeSheet(); render(); });
 function closeSheet(fromPop){
   if (!$("#sheet").classList.contains("on")) return;
   $("#scrim").classList.remove("on"); $("#sheet").classList.remove("on"); current = null;
@@ -241,13 +286,15 @@ $("#sheet").addEventListener("touchend", e => { if (y0 !== null && e.changedTouc
 function onThumb(btn, s){
   const dir = +btn.dataset.v; vote(s, dir);
   const v = prefs.votes[sid(s)] || 0;
-  document.querySelectorAll(".thumb").forEach(b => { const row = b.closest(".row"); const st = row ? shown[+row.dataset.i] : current; if (st === s) b.setAttribute("aria-pressed", v === +b.dataset.v); });
+  document.querySelectorAll(".thumb").forEach(b => { const row = b.closest(".row"); const st = row ? shown[+row.dataset.i] : (b.closest("#reader") ? sel : current); if (st === s) b.setAttribute("aria-pressed", v === +b.dataset.v); });
   if (dir < 0 && v === -1) { closeSheet(); render(); }
 }
 $("#list").addEventListener("click", e => {
+  if (e.target.closest("#reader")) { const t = e.target.closest(".thumb"); if (t && sel) onThumb(t, sel); return; }
   const row = e.target.closest(".row"); if (!row) return;
   const s = shown[+row.dataset.i], btn = e.target.closest(".thumb");
   if (btn) return onThumb(btn, s);
+  if (wideMQ.matches) return showReader(s);
   if (e.target.closest("[data-open]")) openSheet(s);
 });
 $("#sfoot").addEventListener("click", e => { const btn = e.target.closest(".thumb"); if (btn && current) onThumb(btn, current); });

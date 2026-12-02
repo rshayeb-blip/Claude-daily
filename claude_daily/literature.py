@@ -153,6 +153,36 @@ def _chunks(paras: list[str]) -> list[tuple[str, str]]:
     return [(t.split("\n")[0][:70].rstrip(" ,;:") + ("…" if len(t.split("\n")[0]) > 70 else ""), t) for t in texts]
 
 
+_HEAD = re.compile(r"^\s*(?:(?:chap(?:ter)?|book|section|part|sect)\.?\s+[ivxlcdm\d]+\.?|[ivxlcdm]+\.|\d+\.?|\[\d+\])\s*", re.I)
+
+
+def _tidy(text: str, verse: bool) -> str:
+    """Drop numbering/headings at the start and, for prose, undo the source's hard line breaks."""
+    paras = [p.strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
+    while paras and (len(paras[0]) < 25 and not re.search(r"[a-z]{3}", paras[0])):  # "135", "IV.", "CHAP. XVI."
+        paras.pop(0)
+    if paras:
+        paras[0] = _HEAD.sub("", paras[0], count=1).lstrip()
+    if not verse:
+        paras = [re.sub(r"\s*\n\s*", " ", p) for p in paras]
+    out = "\n\n".join(p.replace("_", "") for p in paras)
+    return out[:1].upper() + out[1:]
+
+
+def _headline(text: str) -> str:
+    """A title that is a whole idea: the first full sentence if short enough, else a complete clause."""
+    flat = re.sub(r"\s+", " ", text).strip().strip('"“”\'')
+    m = re.match(r"(.{20,140}?[.!?;])(?:\s|$)", flat)
+    if m:
+        return m.group(1).rstrip(";").strip()
+    cut = flat[:120]
+    for p in (". ", "; ", ": ", ", "):
+        i = cut.rfind(p)
+        if i >= 40:
+            return cut[:i].rstrip(",;:") + "…"
+    return cut.rsplit(" ", 1)[0] + "…"
+
+
 def _is_verse(t: str) -> bool:
     lines = [l for l in t.split("\n") if l.strip()]
     return len(lines) >= 4 and sum(len(l) for l in lines) / len(lines) < 65
@@ -186,7 +216,11 @@ def passages() -> list[dict]:
         if not found:
             continue
         used += 1
-        pool += [(author, book, book_id, t, b) for t, b in rng.sample(found, min(PER_BOOK, len(found)))]
+        for t, b in rng.sample(found, min(PER_BOOK, len(found))):
+            b = _tidy(b, kind == "verse")
+            if len(b) < 120:
+                continue
+            pool.append((author, book, book_id, t if kind == "prophet" else _headline(b), b))
     if not pool:
         return []
     picks = pool
@@ -194,7 +228,7 @@ def passages() -> list[dict]:
     now = datetime.now(timezone.utc).isoformat()
     return [{
         "title": title, "url": f"https://www.gutenberg.org/ebooks/{bid}", "body": text,
-        "dek": text.split("\n\n")[0][:240],
+        "dek": re.sub(r"\s+", " ", text)[:260],
         "brief": None, "angles": [], "time": now,
         "sources": [{"name": f"{author} · {book}", "url": f"https://www.gutenberg.org/ebooks/{bid}",
                      "cls": "literature", "lean": "public-domain book"}],

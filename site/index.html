@@ -31,6 +31,7 @@ main{padding:0 20px 40px;max-width:1100px;margin:0 auto}
 .kick .t{margin-left:auto;color:var(--muted);font-weight:500;letter-spacing:0;text-transform:none}
 .row h2{font-size:20px;line-height:1.3;font-weight:700;letter-spacing:-.01em;cursor:pointer;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .row h2:active{opacity:.7}
+.row.read h2{color:var(--muted)}
 .row .dek{color:var(--fg2);font-size:15.5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
 .row .dek.lit{font-family:'Bitstream Charter',Charter,Georgia,serif;font-style:italic;font-size:17px}
 .meta{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);margin-top:2px}
@@ -174,7 +175,7 @@ function thumbs(s){
   return `<button class="thumb down" data-v="-1" aria-pressed="${v < 0}" aria-label="Less like this">${ICON.down}</button><button class="thumb" data-v="1" aria-pressed="${v > 0}" aria-label="More like this">${ICON.up}</button>`;
 }
 function rowHTML(s, i){
-  return `<article class="row" data-i="${i}">
+  return `<article class="row${readAt(s) ? " read" : ""}" data-i="${i}">
     <div class="kick"><span class="dot"></span>${esc(kicker(s))}<span class="t">${esc(when(s))}</span></div>
     <h2 data-open>${esc(s.title)}</h2>
     ${hook(s) ? `<p class="dek${s.tags.includes("literature") ? " lit" : ""}" data-open>${esc(hook(s))}</p>` : ""}
@@ -182,20 +183,31 @@ function rowHTML(s, i){
 }
 
 let shown = [];
+const normT = t => (t || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+let reads = {}; try { reads = JSON.parse(localStorage.getItem("reads") || "{}"); } catch(e) {}
+const readAt = s => reads[normT(s.title)] || 0;
+function markRead(s){
+  if (readAt(s)) return;
+  reads[normT(s.title)] = Date.now();
+  const cut = Date.now() - 3 * 86400e3; for (const k in reads) if (reads[k] < cut) delete reads[k];
+  try { localStorage.setItem("reads", JSON.stringify(reads)); } catch(e) {}
+}
 function render(){
   shown = stories
     .filter(s => filter === "all" || (filter === "world" ? inWorld(s) : s.tags.includes(filter)))
     .filter(s => filter !== "all" || !(s.tags.includes("literature") || s.tags.every(t => t === "sports")))  // Reading and sports-only stories stay in their own tabs; big stories sports sites also cover still show
     .filter(s => (prefs.votes[sid(s)] || 0) >= 0)
     .map(s => [s, (s.score || 0.01) * Math.exp(taste(s))])
-    .sort((a, b) => b[1] - a[1]).map(x => x[0]);
+    .map(([s, v]) => [s, readAt(s) && Date.now() - readAt(s) > 3600e3 ? v * 0.05 : v])  // stories you already opened sink on later refreshes
+    .sort((a, b) => b[1] - a[1]).map(x => x[0])
+    .filter((s, i, arr) => arr.findIndex(o => normT(o.title) === normT(s.title)) === i);  // never show the same headline twice
   $("#list").innerHTML = shown.length ? shown.map(rowHTML).join("") : `<p class="empty">Nothing here right now.</p>`;
 }
 
 // ---- pop-up summary ----
 let current = null;
 function openSheet(s){
-  current = s;
+  current = s; markRead(s);
   const b = s.brief && s.brief.summary ? s.brief : null, lit = s.tags.includes("literature");
   const top = lit ? s.body : (b ? b.summary : (s.dek || s.body));
   const hasPts = b && b.key_points && b.key_points.length;

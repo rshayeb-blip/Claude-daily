@@ -57,6 +57,42 @@ def dek(text: str, n: int = 230) -> str:
     return out if len(out) <= n + 40 else _trim(out, n)
 
 
+def _norm(t: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", clean_title(t).lower()).strip()
+
+
+def dedupe(stories: list[Story]) -> list[Story]:
+    """Second, stricter pass against repeats: once article text is in, fold together stories
+    that share a link, the same headline, or a similar headline plus similar opening text.
+    Keeps the order (best first) and merges later copies into the earlier story."""
+    out: list[tuple[Story, set, set, set, set]] = []
+    merged = 0
+    for st in stories:
+        urls = {i.url for i in st.items}
+        heads = {_norm(i.title) for i in st.items}
+        tt = tokens(st.lead.title)  # lead headline only: a union over many items would match almost anything
+        bt = set(list(tokens(" ".join(_text(i)[:400] for i in st.items[:2])))[:80])
+        home = None
+        for o in out:
+            if urls & o[1] or heads & o[2]:
+                home = o
+                break
+            if tt and o[3]:
+                st_ = len(tt & o[3]) / min(len(tt), len(o[3]))
+                sb = len(bt & o[4]) / max(1, min(len(bt), len(o[4]))) if bt and o[4] else 0.0
+                if st_ >= 0.6 or (st_ >= 0.25 and sb >= 0.5):
+                    home = o
+                    break
+        if home:
+            home[0].items.extend(i for i in st.items if i.url not in home[1])
+            home[1].update(urls); home[2].update(heads)
+            merged += 1
+        else:
+            out.append((st, set(urls), set(heads), set(tt), set(bt)))
+    print(f"  · Dedupe: merged {merged} repeated stories")
+    return [o[0] for o in out]
+
+
 _SENT = re.compile(r"(?<=[.!?])[\"”’]?\s+(?=[A-Z\"“‘])")
 
 
@@ -113,6 +149,7 @@ def feed(stories: list[Story], top: int, briefs: dict | None = None) -> dict:
     if os.environ.get("CLAUDE_DAILY_NO_ENRICH") != "1":
         from .enrich import enrich
         enrich([i for st in chosen for i in st.items[:3]])
+    chosen = dedupe(chosen)
     # Keep every top story, but fill each tab only with stories we can actually summarise.
     kept, per_kind = chosen[:top], {}
     for st in chosen[top:]:

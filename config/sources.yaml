@@ -96,7 +96,7 @@ sources:
   # ---------- Finance: markets, crypto, gold & oil ----------
   - {name: "Bloomberg", url: "https://news.google.com/rss/search?q=when:1d+site:bloomberg.com&hl=en-US&gl=US&ceid=US:en", lean: business, stance: finance, weight: 1.1, enabled: true}
   - {name: "Financial Times", url: "https://news.google.com/rss/search?q=when:1d+site:ft.com&hl=en-US&gl=US&ceid=US:en", lean: business, stance: finance, weight: 1.1, enabled: true}
-  - {name: "Yahoo Finance", url: "https://finance.yahoo.com/news/rssindex", lean: markets, stance: finance, weight: 1.0, enabled: true}
+  - {name: "Yahoo Finance", url: "https://news.google.com/rss/search?q=when:1d+site:finance.yahoo.com&hl=en-US&gl=US&ceid=US:en", lean: markets, stance: finance, weight: 1.0, enabled: true}
   - {name: "MarketWatch", url: "https://feeds.content.dowjones.io/public/rss/mw_topstories", lean: markets, stance: finance, weight: 1.0, enabled: true}
   - {name: "Investor's Business Daily", url: "https://news.google.com/rss/search?q=when:1d+site:investors.com&hl=en-US&gl=US&ceid=US:en", lean: markets, stance: finance, weight: 0.9, enabled: true}
   - {name: "The Motley Fool", url: "https://www.fool.com/feeds/index.aspx", lean: investing, stance: finance, weight: 0.8, enabled: true}
@@ -119,7 +119,7 @@ sources:
   - {name: "talkSPORT", url: "https://talksport.com/feed/", lean: sports, stance: sports, weight: 1.0, enabled: true}
   - {name: "theScore", url: "https://news.google.com/rss/search?q=when:1d+site:thescore.com&hl=en-US&gl=US&ceid=US:en", lean: sports, stance: sports, weight: 0.9, enabled: true}
   - {name: "Bleacher Report", url: "https://news.google.com/rss/search?q=when:1d+site:bleacherreport.com&hl=en-US&gl=US&ceid=US:en", lean: sports, stance: sports, weight: 0.9, enabled: true}
-  - {name: "ESPN", url: "https://www.espn.com/espn/rss/news", lean: sports, stance: sports, weight: 0.9, enabled: true}
+  - {name: "ESPN", url: "https://news.google.com/rss/search?q=when:1d+site:espn.com&hl=en-US&gl=US&ceid=US:en", lean: sports, stance: sports, weight: 0.9, enabled: true}
   - {name: "BBC Sport", url: "https://feeds.bbci.co.uk/sport/rss.xml", lean: sports, stance: sports, weight: 1.0, enabled: true}
 
   # ---------- Tech & science ----------

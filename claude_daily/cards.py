@@ -102,7 +102,7 @@ def feed(stories: list[Story], top: int, briefs: dict | None = None) -> dict:
     per_kind: dict[str, int] = {}
     for st in stories[top:]:
         kinds = {_cls(i) for i in st.items}
-        if any(per_kind.get(k, 0) < 40 for k in kinds) and id(st) not in picked:
+        if any(per_kind.get(k, 0) < 70 for k in kinds) and id(st) not in picked:  # extra candidates; thin ones are dropped below
             chosen.append(st)
             picked.add(id(st))
             for k in kinds:
@@ -113,6 +113,15 @@ def feed(stories: list[Story], top: int, briefs: dict | None = None) -> dict:
     if os.environ.get("CLAUDE_DAILY_NO_ENRICH") != "1":
         from .enrich import enrich
         enrich([i for st in chosen for i in st.items[:3]])
+    # Keep every top story, but fill each tab only with stories we can actually summarise.
+    kept, per_kind = chosen[:top], {}
+    for st in chosen[top:]:
+        kinds = {_cls(i) for i in st.items}
+        if any(len(_text(i)) >= 80 for i in st.items) and any(per_kind.get(k, 0) < 40 for k in kinds):
+            kept.append(st)
+            for k in kinds:
+                per_kind[k] = per_kind.get(k, 0) + 1
+    chosen = kept
     out = []
     for st in chosen:
         lead = st.lead

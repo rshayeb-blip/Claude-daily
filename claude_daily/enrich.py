@@ -144,7 +144,9 @@ def _load() -> dict:
 def enrich(items: list) -> None:
     """Give each Item in `items` a body (and its real URL) when its feed text is thin."""
     cache, now = _load(), time.time()
-    cache = {k: v for k, v in cache.items() if now - v.get("t", 0) < KEEP_S}
+    # keep successes for 4 days; retry failures after 6 hours (Google sometimes rate-limits link decoding)
+    cache = {k: v for k, v in cache.items()
+             if now - v.get("t", 0) < (KEEP_S if (v.get("summary") or v.get("body")) else 6 * 3600)}
     todo = [i for i in items if len(max(i.body, i.summary, key=len)) < MIN_TEXT and i.url.startswith("http")]
     fresh = [i for i in todo if i.url not in cache]
     start = time.time()

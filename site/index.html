@@ -185,7 +185,7 @@ let shown = [];
 function render(){
   shown = stories
     .filter(s => filter === "all" || (filter === "world" ? inWorld(s) : s.tags.includes(filter)))
-    .filter(s => filter !== "all" || !(s.tags.includes("literature") || s.tags.includes("sports")))  // Reading and Sports stay in their own tabs
+    .filter(s => filter !== "all" || !(s.tags.includes("literature") || s.tags.every(t => t === "sports")))  // Reading and sports-only stories stay in their own tabs; big stories sports sites also cover still show
     .filter(s => (prefs.votes[sid(s)] || 0) >= 0)
     .map(s => [s, (s.score || 0.01) * Math.exp(taste(s))])
     .sort((a, b) => b[1] - a[1]).map(x => x[0]);

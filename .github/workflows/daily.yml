@@ -2,8 +2,8 @@ name: Daily digest
 
 on:
   schedule:
-    - cron: "0 */3 * * *"  # refresh the card app every 3 hours
-    - cron: "0 4 * * *"    # 08:00 Dubai: also send the Telegram digest (if turned on)
+    - cron: "17 * * * *"   # refresh the app every hour (off the hour: GitHub drops many top-of-hour runs)
+    - cron: "7 4 * * *"    # 08:07 Dubai: also send the Telegram digest (if turned on)
   workflow_dispatch:       # "Run workflow" button for a manual run
 
 permissions:
@@ -43,7 +43,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           MAGAZINE_KEY: ${{ secrets.MAGAZINE_KEY }}
         run: |
-          if [ "${{ github.event.schedule }}" = "0 4 * * *" ]; then
+          if [ "${{ github.event.schedule }}" = "7 4 * * *" ]; then
             python -m claude_daily run
           else
             python -m claude_daily run --no-send

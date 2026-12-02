@@ -15,13 +15,28 @@ from datetime import datetime, timezone
 from .config import DATA_DIR
 
 BOOKS = [
-    # (gutenberg id, must appear in Title:, author label, book label)
-    (58585, "The Prophet", "Kahlil Gibran", "The Prophet (1923)"),
-    (7164, "Gitanjali", "Rabindranath Tagore", "Gitanjali (1912)"),
-    (2680, "Meditations", "Marcus Aurelius", "Meditations"),
-    (216, "Tao Teh King", "Lao Tzu", "Tao Te Ching (Legge translation)"),
+    # (gutenberg id, must appear in Title:, author label, book label, kind)
+    # kind: "verse" keeps only passages that look like poetry (drops translators' introductions),
+    #       "numbered" keeps only numbered verses, "prose" skips the first 5% (front matter).
+    (58585, "The Prophet", "Kahlil Gibran", "The Prophet (1923)", "prophet"),
+    (7164, "Gitanjali", "Rabindranath Tagore", "Gitanjali (1912)", "prose"),
+    (6524, "Stray Birds", "Rabindranath Tagore", "Stray Birds (1916)", "prose"),
+    (2680, "Meditations", "Marcus Aurelius", "Meditations", "prose"),
+    (216, "Tao Teh King", "Lao Tzu", "Tao Te Ching (Legge translation)", "prose"),
+    (45159, "Persian Mystics", "Rumi", "The Persian Mystics: Rumi (Davis, 1907)", "verse"),
+    (74883, "Divan of Hafiz", "Hafiz", "Poems from the Divan of Hafiz (Bell, 1897)", "verse"),
+    (246, "Omar Khayy", "Omar Khayyam", "The Rubaiyat (FitzGerald)", "verse"),
+    (2388, "Gita", "Bhagavad Gita", "The Song Celestial (Arnold)", "verse"),
+    (2017, "Dhammapada", "The Buddha", "The Dhammapada (Muller)", "numbered"),
+    (3330, "Analects", "Confucius", "The Analects (Legge)", "prose"),
+    (45109, "Enchiridion", "Epictetus", "The Enchiridion", "prose"),
+    (2944, "Essays", "Ralph Waldo Emerson", "Essays, First Series", "prose"),
+    (205, "Walden", "Henry David Thoreau", "Walden", "prose"),
+    (1322, "Leaves of Grass", "Walt Whitman", "Leaves of Grass", "verse"),
+    (3600, "Montaigne", "Michel de Montaigne", "Essays (Cotton translation)", "prose"),
 ]
-PER_BOOK = 8  # passages per book each day (4 books -> ~32), rotating daily
+BOOKS_PER_DAY = 7   # a different mix of authors each day
+PER_BOOK = 5        # passages from each of today's books (~35 a day)
 CACHE = DATA_DIR / "literature"
 UA = "Mozilla/5.0 (compatible; ClaudeDaily/1.0; personal reader)"
 
@@ -116,6 +131,19 @@ def _chunks(paras: list[str]) -> list[tuple[str, str]]:
             continue
         if re.match(r"(?i)(produced by|transcriber|footnote|\[)", flat):
             continue
+        if len(flat) > 1400:  # long prose paragraph: cut it at sentence ends
+            if buf:
+                out.append(buf)
+                buf = []
+            part = ""
+            for snt in re.split(r"(?<=[.!?;])\s+", flat):
+                if len(part) + len(snt) > 1100 and len(part) >= 400:
+                    out.append([part.strip()])
+                    part = ""
+                part += " " + snt
+            if len(part.strip()) >= 400:
+                out.append([part.strip()])
+            continue
         buf.append(p)
         if sum(len(x) for x in buf) >= 400:
             out.append(buf)
@@ -125,26 +153,43 @@ def _chunks(paras: list[str]) -> list[tuple[str, str]]:
     return [(t.split("\n")[0][:70].rstrip(" ,;:") + ("…" if len(t.split("\n")[0]) > 70 else ""), t) for t in texts]
 
 
+def _is_verse(t: str) -> bool:
+    lines = [l for l in t.split("\n") if l.strip()]
+    return len(lines) >= 4 and sum(len(l) for l in lines) / len(lines) < 65
+
+
 def passages() -> list[dict]:
-    pool = []
-    for book_id, must, author, book in BOOKS:
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    rng = random.Random(int(hashlib.sha1(today.encode()).hexdigest(), 16))
+    books = rng.sample(BOOKS, min(BOOKS_PER_DAY + 3, len(BOOKS)))  # a few spares in case one fails
+    pool, used = [], 0
+    for book_id, must, author, book, kind in books:
+        if used >= BOOKS_PER_DAY:
+            break
         text = _fetch(book_id, must)
         body = _body(text, must) if text else None
         if not body:
             print(f"  ! literature: skipped {book} (download failed or title didn't match)")
             continue
         paras = _paras(body)
-        found = (_prophet(paras) if book_id == 58585 else []) or _chunks(paras)
+        if kind == "prophet":
+            found = _prophet(paras) or _chunks(paras)
+        else:
+            if kind == "prose":
+                paras = paras[len(paras) // 20:]
+            found = _chunks(paras)
+            if kind == "verse":
+                found = [(t, b) for t, b in found if _is_verse(b)]
+            elif kind == "numbered":
+                found = [(t, b) for t, b in found if re.match(r"\s*\d+\.", b)]
         print(f"  · Literature: {book}: {len(found)} passages")
-        pool += [(author, book, book_id, t, b) for t, b in found]
+        if not found:
+            continue
+        used += 1
+        pool += [(author, book, book_id, t, b) for t, b in rng.sample(found, min(PER_BOOK, len(found)))]
     if not pool:
         return []
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    rng = random.Random(int(hashlib.sha1(today.encode()).hexdigest(), 16))
-    picks = []
-    for bid in dict.fromkeys(p[2] for p in pool):
-        mine = [p for p in pool if p[2] == bid]
-        picks += rng.sample(mine, min(PER_BOOK, len(mine)))
+    picks = pool
     rng.shuffle(picks)
     now = datetime.now(timezone.utc).isoformat()
     return [{

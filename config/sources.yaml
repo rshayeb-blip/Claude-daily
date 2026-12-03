@@ -179,3 +179,10 @@ sources:
   - {name: "The Wall Street Journal", url: "https://news.google.com/rss/search?q=when:1d+site:wsj.com&hl=en-US&gl=US&ceid=US:en", lean: center-right (business), stance: finance, weight: 1.1, enabled: true}
   - {name: "World Economic Forum", url: "https://news.google.com/rss/search?q=when:3d+site:weforum.org&hl=en-US&gl=US&ceid=US:en", lean: global business, stance: industry, weight: 0.8, lookback_hours: 72, enabled: true}
   - {name: "World Health Organization", url: "https://news.google.com/rss/search?q=when:3d+site:who.int&hl=en-US&gl=US&ceid=US:en", lean: official (UN health), stance: fitness, weight: 0.9, lookback_hours: 72, enabled: true}
+  # ---- temporary probes ----
+  - {name: "Megaphone probe feed", url: "https://megaphone.news/feed/", lean: probe, stance: lebanon, weight: 0.1, lookback_hours: 720, enabled: true}
+  - {name: "Megaphone probe rss", url: "https://megaphone.news/rss", lean: probe, stance: lebanon, weight: 0.1, lookback_hours: 720, enabled: true}
+  - {name: "Megaphone probe en feed", url: "https://megaphone.news/en/feed/", lean: probe, stance: lebanon, weight: 0.1, lookback_hours: 720, enabled: true}
+  - {name: "Megaphone probe GN ar", url: "https://news.google.com/rss/search?q=site:megaphone.news&hl=ar&gl=LB&ceid=LB:ar", lean: probe, stance: lebanon, weight: 0.1, lookback_hours: 720, enabled: true}
+  - {name: "Megaphone probe GN name", url: "https://news.google.com/rss/search?q=%22Megaphone%22+Lebanon+when:7d&hl=en-US&gl=US&ceid=US:en", lean: probe, stance: lebanon, weight: 0.1, lookback_hours: 720, enabled: true}
+  - {name: "Megaphone probe GN ar name", url: "https://news.google.com/rss/search?q=%22%D9%85%D9%8A%D8%BA%D8%A7%D9%81%D9%88%D9%86%22+when:7d&hl=ar&gl=LB&ceid=LB:ar", lean: probe, stance: lebanon, weight: 0.1, lookback_hours: 720, enabled: true}

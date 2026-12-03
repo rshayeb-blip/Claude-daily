@@ -39,7 +39,8 @@ def build(send: bool = True, use_telegram: bool = True, open_page: bool = False)
         items += got
 
     stories = rank.score(rank.cluster(items, float(cfg.get("dedupe_threshold", 0.55))), cfg.get("ranking", {}))
-    print(f"{len(items)} items -> {len(stories)} stories")
+    rank.mark_breaking(stories, cfg.get("breaking", {}))
+    print(f"{len(items)} items -> {len(stories)} stories ({sum(s.breaking > 0 for s in stories)} breaking)")
 
     config.OUTPUT_DIR.mkdir(exist_ok=True)
     page = config.OUTPUT_DIR / "index.html"
@@ -52,6 +53,8 @@ def build(send: bool = True, use_telegram: bool = True, open_page: bool = False)
     briefs = ai.briefings(stories, cfg)
     app = cards.build_site(stories, int(cfg.get("cards", {}).get("top_stories", 120)), config.OUTPUT_DIR / "site", briefs)
     print(f"Swipe-card app: {app}")
+    from . import push
+    push.send_breaking(stories, cfg.get("breaking", {}))
     if open_page:
         webbrowser.open(page.as_uri())
 

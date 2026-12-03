@@ -19,6 +19,10 @@ header{position:sticky;top:0;z-index:5;background:var(--bg)}
 .top{display:flex;align-items:baseline;gap:10px;padding:18px 20px 4px}
 .top h1{font-size:24px;font-weight:800;letter-spacing:-.02em}
 .upd{color:var(--muted);font-size:13px;flex:1}
+#bell{margin-left:auto;display:flex;align-self:center}#bell.on{color:var(--accent)}
+.alertbox textarea{width:100%;height:110px;font:12px/1.4 ui-monospace,monospace;background:var(--box);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px;margin:12px 0;word-break:break-all}
+.alertbox .go{border:0;border-radius:999px;background:var(--accent);color:#fff;font-weight:600;padding:11px 22px;font-size:15px}
+.alertbox ol{padding-left:20px;line-height:1.6}
 .top button{border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;padding:2px 4px}
 nav{display:flex;gap:22px;padding:8px 20px 0;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
@@ -102,9 +106,10 @@ main:has(.wide){padding-bottom:0}
 </head>
 <body>
 <header>
-  <div class="top"><h1>Claude Daily</h1><span class="upd" id="upd"></span><button id="reload" aria-label="Refresh">↻</button></div>
+  <div class="top"><h1>Claude Daily</h1><span class="upd" id="upd"></span><button id="bell" aria-label="Breaking news alerts"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></button><button id="reload" aria-label="Refresh">↻</button></div>
   <nav id="filters">
     <button data-f="all" aria-pressed="true">For you</button>
+    <button data-f="breaking">Breaking</button>
     <button data-f="magazine">Magazines</button>
     <button data-f="fitness">Health</button>
     <button data-f="industry">Business</button>
@@ -174,7 +179,7 @@ const ICON = {
   up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10v11M15 5l-1 5h5.5a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 18.3 21H7V10l4-7a2 2 0 0 1 4 2z"/></svg>',
   down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 14V3M9 19l1-5H4.5a2 2 0 0 1-2-2.3l1.2-7A2 2 0 0 1 5.7 3H17v11l-4 7a2 2 0 0 1-4-2z"/></svg>'};
 const inWorld = s => s.tags.some(t => WORLD.includes(t));
-function kicker(s){ return kicker0(s) + (s.radar ? " · Under the radar" : ""); }
+function kicker(s){ return (s.breaking ? "Breaking · " : "") + kicker0(s) + (s.radar ? " · Under the radar" : ""); }
 function kicker0(s){
   const sec = Object.keys(SECTION).find(k => s.tags.includes(k));
   if (sec === "literature") return (s.sources[0]?.name || "").split(" · ")[0];  // just the author
@@ -231,14 +236,14 @@ function mixAll(list){
 }
 function render(){
   shown = stories
-    .filter(s => filter === "all" || (filter === "world" ? inWorld(s) : s.tags.includes(filter)))
+    .filter(s => filter === "all" || (filter === "breaking" ? s.breaking : filter === "world" ? inWorld(s) : s.tags.includes(filter)))
     .filter(s => (prefs.votes[sid(s)] || 0) >= 0)
     .map(s => [s, (s.score || 0.01) * Math.exp(taste(s))])
     .map(([s, v]) => [s, readAt(s) && Date.now() - readAt(s) > 3600e3 ? v * 0.05 : v])  // stories you already opened sink on later refreshes
     .sort((a, b) => b[1] - a[1]).map(x => x[0])
     .filter((s, i, arr) => arr.findIndex(o => normT(o.title) === normT(s.title)) === i);  // never show the same headline twice
   if (filter === "all") shown = mixAll(shown);
-  if (!shown.length) { $("#list").innerHTML = `<p class="empty">Nothing here right now.</p>`; return; }
+  if (!shown.length) { $("#list").innerHTML = `<p class="empty">${filter === "breaking" ? "No breaking news right now. Big sudden events show up here, and the bell can alert your phone." : "Nothing here right now."}</p>`; return; }
   if (wideMQ.matches) {
     // Two different scrollers: on For you, news on the left and every other section on the right;
     // on a section tab, its top stories on the left and the newest on the right (no story in both).
@@ -335,6 +340,42 @@ $("#filters").onclick = e => {
 };
 $("#reload").onclick = () => load();
 
+// ---- breaking-news alerts (Web Push) ----
+const VAPID = "BLCLeLUHQ9kDesLRhN7tl_7XouoEjD4V-kM3T4_9q82iN47PJqO5rwHQ-MVnQqegw4z0rumDhDHaLcvNh0Pdx90";
+function infoSheet(html){
+  current = null;
+  $("#sbody").innerHTML = `<div class="alertbox">${html}</div>`; $("#sfoot").innerHTML = "";
+  $("#scrim").classList.add("on"); $("#sheet").classList.add("on"); history.pushState({sheet:1}, "");
+}
+async function alertState(){
+  try { const r = await navigator.serviceWorker.ready; const sub = await r.pushManager.getSubscription(); $("#bell").classList.toggle("on", !!sub && Notification.permission === "granted"); return sub; } catch(e){ return null; }
+}
+$("#bell").onclick = async () => {
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+    return infoSheet(`<h3>Breaking news alerts</h3><p>This browser can't show alerts for web pages. Open the app from its Home screen icon (or in Chrome or Samsung Internet) and tap the bell again.</p>`);
+  }
+  let perm = Notification.permission;
+  if (perm === "default") perm = await Notification.requestPermission();
+  if (perm !== "granted") {
+    return infoSheet(`<h3>Alerts are blocked</h3><ol><li>Open your phone's <b>Settings</b>.</li><li>Tap <b>Notifications</b>, then <b>App notifications</b>.</li><li>Find <b>Claude Daily</b> (or Chrome) and turn it on.</li><li>Come back and tap the bell again.</li></ol>`);
+  }
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      const key = Uint8Array.from(atob(VAPID.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+      sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: key});
+    }
+    const code = "CDPUSH:" + btoa(JSON.stringify(sub.toJSON()));
+    alertState();
+    infoSheet(`<h3>Breaking news alerts</h3><p>One last step: tap <b>Copy code</b>, then paste it into your chat with Claude. Alerts start within the hour. You get at most 2 alerts an hour and 6 a day, only for big sudden news.</p><textarea readonly id="pcode">${code}</textarea><button class="go" id="pcopy">Copy code</button>`);
+    $("#pcopy").onclick = async () => { try { await navigator.clipboard.writeText(code); toast("Copied. Now paste it to Claude."); } catch(e){ $("#pcode").select(); document.execCommand("copy"); toast("Copied"); } };
+  } catch(e) {
+    infoSheet(`<h3>Couldn't turn on alerts</h3><p>${esc(String(e.message || e))}</p><p>Try again from the Home screen app, or in Chrome.</p>`);
+  }
+};
+if ("serviceWorker" in navigator) alertState();
+
 async function load(){
   let enc;
   try { enc = await (await fetch("feed.json?t=" + Date.now(), {cache:"no-store"})).json(); }
@@ -350,6 +391,8 @@ async function load(){
   $("#lock").hidden = true;
   stories = data.stories;
   $("#upd").textContent = "Updated " + ago(data.generated);
+  const want = new URLSearchParams(location.search).get("tab");
+  if (want) { store.set("tab", want); history.replaceState(null, "", location.pathname); }
   const saved = store.get("tab");
   if (saved && document.querySelector(`#filters button[data-f="${saved}"]`)) { filter = saved; document.querySelectorAll("#filters button").forEach(x => x.setAttribute("aria-pressed", x.dataset.f === saved)); }
   render();

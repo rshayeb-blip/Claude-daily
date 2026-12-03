@@ -43,5 +43,22 @@ ranking:
     panic:    ['panic', 'plunges?', 'plummets?', '(market|stock|crypto|bitcoin) crash(es|ed)?', 'liquidations?', 'sell[- ]?off', 'capitulation', 'flash crash', 'bank run', 'contagion', 'outflows?', 'margin call', 'circuit breaker']
     federal:  ['federal reserve', 'the fed', 'executive order', 'directive', 'treasury', 'sec (charges|sues|probe|approves|rejects)', 'regulators?', 'sanctions?', 'emergency (order|rule|meeting)', 'white house', 'congress (passes|votes)', 'central bank']
     intel:    ['nsa', 'cisa', 'intelligence (warning|agencies|officials)', 'classified', 'leaked', 'whistleblower', 'quietly', 'little[- ]noticed', 'buried', 'behind the scenes', 'post[- ]quantum', 'quantum']
+# Breaking news: big sudden events (Breaking tab + phone alerts). Patterns are regex.
+breaking:
+  tab_hours: 8          # how long a story can sit in the Breaking tab
+  push_hours: 3         # only alert about stories this fresh
+  tab_sources: 3        # an event needs this many outlets, or a "first/unprecedented"/BREAKING marker
+  push_sources: 5       # alert when this many outlets carry it, or it is a "first" with 1+ outlet, or BREAKING with 2+
+  max_push_per_run: 2
+  max_push_per_day: 6
+  events:
+    death:    ['dies', 'died', 'has died', 'dead at \d+', 'dead aged', 'passes away', 'passed away', 'death of']
+    attack:   ['missiles?', 'drone strikes?', 'air ?strikes?', 'explosions?', 'blast', 'bombing', 'terror attack', 'mass shooting', 'gunman', 'hostages?']
+    disaster: ['earthquake', 'tsunami', 'hurricane', 'cyclone', 'plane crash', 'derail(ed|s)?', 'wildfires?']
+    politics: ['coup', 'assassinat\w*', 'resigns', 'impeach\w*', 'declares? war', 'martial law', 'state of emergency']
+    market:   ['(bitcoin|stocks?|markets?|oil|gold|silver|dow|nasdaq|crypto|dollar|yields?)\W+(\w+\W+){0,4}(plunges?|plummets?|crash(es)?|tumbles?|soars?|record (high|low))',
+               '(plunges?|plummets?|crash(es)?|tumbles?|soars?)\W+(\w+\W+){0,4}(bitcoin|stocks?|markets?|oil|gold|silver|crypto)']
+  novelty: ['first (attack|time|ever|strike|hit)', 'for the first time', 'unprecedented', 'historic']
+  marker:  ['^\W*(breaking|urgent|just in|flash)\b', '\U0001F6A8', '\u26A1']
 # Two stories are merged when their titles overlap this much (0-1)
 dedupe_threshold: 0.55

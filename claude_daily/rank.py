@@ -76,3 +76,36 @@ def score(stories: list[Story], rcfg: dict, now: datetime | None = None) -> list
                                      + aboost * min(3, len(st.angles)))
         kept.append(st)
     return sorted(kept, key=lambda s: s.score, reverse=True)
+
+
+def _rx(pats) -> re.Pattern | None:
+    pats = [p for p in (pats or [])]
+    return re.compile("|".join(f"(?:{p})" for p in pats), re.I) if pats else None
+
+
+def mark_breaking(stories: list[Story], bcfg: dict, now: datetime | None = None) -> None:
+    """Set st.breaking: 0 = normal, 1 = Breaking tab, 2 = also worth a phone alert."""
+    now = now or datetime.now(timezone.utc)
+    events = _rx([r"\b(?:" + p + r")\b" for ps in (bcfg.get("events") or {}).values() for p in ps])
+    novelty = _rx([r"\b(?:" + p + r")\b" for p in bcfg.get("novelty", [])])
+    marker = _rx(bcfg.get("marker", []))
+    if not events:
+        return
+    tab_h, push_h = float(bcfg.get("tab_hours", 8)), float(bcfg.get("push_hours", 3))
+    tab_n, push_n = int(bcfg.get("tab_sources", 3)), int(bcfg.get("push_sources", 5))
+    for st in stories:
+        st.breaking = 0
+        age = (now - st.latest).total_seconds() / 3600
+        if age > tab_h:
+            continue
+        heads = [i.title for i in st.items]
+        text = " ".join(i.title + " " + i.summary[:300] for i in st.items)
+        if not events.search(text):
+            continue
+        n = len(st.sources)
+        is_new = bool(novelty and novelty.search(text))
+        flagged = bool(marker and any(marker.search(h) or marker.search(i.summary[:40]) for h, i in zip(heads, st.items)))
+        if n >= tab_n or is_new or flagged:
+            st.breaking = 1
+            if age <= push_h and (n >= push_n or is_new or (flagged and n >= 2)):
+                st.breaking = 2

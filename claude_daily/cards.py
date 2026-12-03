@@ -85,6 +85,7 @@ def dedupe(stories: list[Story]) -> list[Story]:
                     break
         if home:
             home[0].items.extend(i for i in st.items if i.url not in home[1])
+            home[0].breaking = max(getattr(home[0], "breaking", 0), getattr(st, "breaking", 0))
             home[1].update(urls); home[2].update(heads)
             merged += 1
         else:
@@ -133,7 +134,7 @@ def feed(stories: list[Story], top: int, briefs: dict | None = None) -> dict:
 
     briefs = briefs or {}
     # Top stories overall, plus the best 40 of each kind so every filter has something in it.
-    chosen = stories[:top]
+    chosen = stories[:top] + [s for s in stories[top:] if getattr(s, "breaking", 0)]  # breaking stories always make it in
     picked = {id(x) for x in chosen}
     per_kind: dict[str, int] = {}
     for st in stories[top:]:
@@ -151,8 +152,10 @@ def feed(stories: list[Story], top: int, briefs: dict | None = None) -> dict:
         enrich([i for st in chosen for i in st.items[:3]])
     chosen = dedupe(chosen)
     # Keep every top story, but fill each tab only with stories we can actually summarise.
-    kept, per_kind = chosen[:top], {}
-    for st in chosen[top:]:
+    head = {id(s) for s in chosen[:top]}
+    kept, per_kind = [s for s in chosen if id(s) in head or getattr(s, "breaking", 0)], {}
+    keep_ids = {id(s) for s in kept}
+    for st in [s for s in chosen if id(s) not in keep_ids]:
         kinds = {_cls(i) for i in st.items}
         if any(len(_text(i)) >= 80 for i in st.items) and any(per_kind.get(k, 0) < 40 for k in kinds):
             kept.append(st)
@@ -181,6 +184,7 @@ def feed(stories: list[Story], top: int, briefs: dict | None = None) -> dict:
             "tags": sorted({s["cls"] for s in srcs}),
             # Two+ hidden-angle signals (e.g. dormant wallets + panic, or a federal directive + sell-off) = "Under the radar"
             "radar": len(getattr(st, "angles", [])) >= 2,
+            "breaking": getattr(st, "breaking", 0) > 0,
         })
     cov: dict[str, list[int]] = {}
     for o in out:

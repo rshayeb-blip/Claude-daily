@@ -110,10 +110,12 @@ main:has(.wide){padding-bottom:0}
   <nav id="filters">
     <button data-f="all" aria-pressed="true">For you</button>
     <button data-f="breaking">Breaking</button>
+    <button data-f="lebanon">Lebanon</button>
     <button data-f="magazine">Magazines</button>
     <button data-f="fitness">Health</button>
     <button data-f="industry">Business</button>
     <button data-f="finance">Finance</button>
+    <button data-f="football">Football</button>
     <button data-f="sports">Sports</button>
     <button data-f="literature">Reading</button>
   </nav>
@@ -174,7 +176,7 @@ function vote(s, dir){
 function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 1600); }
 
 const WORLD = ["critical","factual","other","telegram"];
-const SECTION = {magazine:"Magazines", literature:"Reading", fitness:"Health", industry:"Business", finance:"Finance", sports:"Sports", tech:"Tech & science", life:"Life"};
+const SECTION = {lebanon:"Lebanon", football:"Football", magazine:"Magazines", literature:"Reading", fitness:"Health", industry:"Business", finance:"Finance", sports:"Sports", tech:"Tech & science", life:"Life"};
 const ICON = {
   up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10v11M15 5l-1 5h5.5a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 18.3 21H7V10l4-7a2 2 0 0 1 4 2z"/></svg>',
   down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 14V3M9 19l1-5H4.5a2 2 0 0 1-2-2.3l1.2-7A2 2 0 0 1 5.7 3H17v11l-4 7a2 2 0 0 1-4-2z"/></svg>'};
@@ -225,7 +227,7 @@ function markRead(s){
 function mixAll(list){
   const secOf = s => Object.keys(SECTION).find(k => s.tags.includes(k)) || "world";
   const groups = {}; list.forEach(s => (groups[secOf(s)] ||= []).push(s));
-  const order = ["world", "finance", "industry", "world", "fitness", "sports", "tech", "magazine", "world", "life", "literature"];
+  const order = ["world", "lebanon", "finance", "industry", "world", "fitness", "football", "tech", "magazine", "world", "sports", "life", "literature"];
   const out = [];
   while (out.length < list.length) {
     let added = false;
@@ -236,7 +238,7 @@ function mixAll(list){
 }
 function render(){
   shown = stories
-    .filter(s => filter === "all" || (filter === "breaking" ? s.breaking : filter === "world" ? inWorld(s) : s.tags.includes(filter)))
+    .filter(s => filter === "all" || (filter === "breaking" ? s.breaking : filter === "world" ? inWorld(s) : filter === "sports" ? s.tags.includes("sports") && !s.tags.includes("football") : s.tags.includes(filter)))
     .filter(s => (prefs.votes[sid(s)] || 0) >= 0)
     .map(s => [s, (s.score || 0.01) * Math.exp(taste(s))])
     .map(([s, v]) => [s, readAt(s) && Date.now() - readAt(s) > 3600e3 ? v * 0.05 : v])  // stories you already opened sink on later refreshes

@@ -84,7 +84,7 @@ sources:
   - {name: "Geo News", url: "https://news.google.com/rss/search?q=when:1d+site:geo.tv&hl=en-US&gl=US&ceid=US:en", lean: center (Pakistan), stance: factual, weight: 0.8, enabled: true}
   - {name: "Arab News", url: "https://news.google.com/rss/search?q=when:1d+site:arabnews.com&hl=en-US&gl=US&ceid=US:en", lean: state-aligned (Saudi), stance: factual, weight: 0.9, enabled: true}
   - {name: "Gulf News", url: "https://news.google.com/rss/search?q=when:1d+site:gulfnews.com&hl=en-US&gl=US&ceid=US:en", lean: center (UAE), stance: factual, weight: 1.0, enabled: true}
-  - {name: "LBCI Lebanon", url: "https://news.google.com/rss/search?q=when:1d+site:lbcgroup.tv&hl=en-US&gl=US&ceid=US:en", lean: center (Lebanon), stance: factual, weight: 0.9, enabled: true}
+  - {name: "LBCI Lebanon", url: "https://news.google.com/rss/search?q=when:1d+site:lbcgroup.tv&hl=en-US&gl=US&ceid=US:en", lean: center (Lebanon), stance: lebanon, weight: 0.9, enabled: true}
   - {name: "Emirates 24/7", url: "https://news.google.com/rss/search?q=when:1d+site:emirates247.com&hl=en-US&gl=US&ceid=US:en", lean: center (UAE), stance: factual, weight: 0.7, enabled: true}
   - {name: "The Daily Beast", url: "https://news.google.com/rss/search?q=when:1d+site:thedailybeast.com&hl=en-US&gl=US&ceid=US:en", lean: left, stance: factual, weight: 0.7, enabled: true}
   - {name: "HuffPost UK", url: "https://news.google.com/rss/search?q=when:1d+site:huffingtonpost.co.uk&hl=en-US&gl=US&ceid=US:en", lean: left, stance: factual, weight: 0.7, enabled: true}
@@ -157,3 +157,25 @@ sources:
   - {name: "MensXP", url: "https://news.google.com/rss/search?q=when:3d+site:mensxp.com&hl=en-US&gl=US&ceid=US:en", lean: lifestyle, stance: life, weight: 0.6, lookback_hours: 72, enabled: true}
   - {name: "BuzzFeed News", url: "https://news.google.com/rss/search?q=when:3d+site:buzzfeednews.com&hl=en-US&gl=US&ceid=US:en", lean: lifestyle, stance: life, weight: 0.5, lookback_hours: 72, enabled: true}
   - {name: "Bodybuilding.com", url: "https://news.google.com/rss/search?q=when:7d+site:bodybuilding.com&hl=en-US&gl=US&ceid=US:en", lean: fitness, stance: fitness, weight: 1.0, lookback_hours: 168, enabled: true}
+
+  # ---------- Lebanon (own tab) ----------
+  - {name: "961 News", url: "https://www.the961.com/feed/", lean: independent (Lebanon), stance: lebanon, weight: 1.1, enabled: true}
+  - {name: "961 (via Google News)", url: "https://news.google.com/rss/search?q=when:2d+site:the961.com&hl=en-US&gl=US&ceid=US:en", lean: independent (Lebanon), stance: lebanon, weight: 1.0, lookback_hours: 48, enabled: true}
+  - {name: "Megaphone News", url: "https://news.google.com/rss/search?q=when:2d+site:megaphone.news&hl=en-US&gl=US&ceid=US:en", lean: independent (Lebanon), stance: lebanon, weight: 1.1, lookback_hours: 48, enabled: true}
+  - {name: "L'Orient Today", url: "https://news.google.com/rss/search?q=when:1d+site:lorientlejour.com&hl=en-US&gl=US&ceid=US:en", lean: center (Lebanon), stance: lebanon, weight: 1.1, enabled: true}
+  - {name: "Naharnet", url: "https://news.google.com/rss/search?q=when:1d+site:naharnet.com&hl=en-US&gl=US&ceid=US:en", lean: center (Lebanon), stance: lebanon, weight: 0.9, enabled: true}
+  - {name: "National News Agency (Lebanon)", url: "https://news.google.com/rss/search?q=when:1d+site:nna-leb.gov.lb&hl=en-US&gl=US&ceid=US:en", lean: state (Lebanon), stance: lebanon, weight: 0.8, enabled: true}
+  - {name: "Lebanon news", url: "https://news.google.com/rss/search?q=when:1d+(Lebanon+OR+Beirut+OR+Hezbollah)&hl=en-US&gl=US&ceid=US:en", lean: topic search, stance: lebanon, weight: 1.0, enabled: true}
+
+  # ---------- Football (own tab) ----------
+  - {name: "Liverpool FC", url: "https://news.google.com/rss/search?q=when:2d+site:liverpoolfc.com&hl=en-US&gl=US&ceid=US:en", lean: club (official), stance: football, weight: 1.2, lookback_hours: 48, enabled: true}
+  - {name: "Liverpool news", url: "https://news.google.com/rss/search?q=when:1d+Liverpool+(Slot+OR+Anfield+OR+%22Premier+League%22+OR+Salah+OR+Reds)&hl=en-US&gl=US&ceid=US:en", lean: topic search, stance: football, weight: 1.1, enabled: true}
+  - {name: "Transfermarkt", url: "https://news.google.com/rss/search?q=when:2d+site:transfermarkt.com+OR+site:transfermarkt.co.uk+OR+site:transfermarkt.us&hl=en-US&gl=US&ceid=US:en", lean: football data, stance: football, weight: 1.0, lookback_hours: 48, enabled: true}
+  - {name: "Transfer news", url: "https://news.google.com/rss/search?q=when:1d+(transfer+OR+signing)+(%22Premier+League%22+OR+%22La+Liga%22+OR+%22Serie+A%22+OR+Bundesliga)&hl=en-US&gl=US&ceid=US:en", lean: topic search, stance: football, weight: 0.9, enabled: true}
+  - {name: "BBC Football", url: "https://feeds.bbci.co.uk/sport/football/rss.xml", lean: sports, stance: football, weight: 1.0, enabled: true}
+
+  # ---------- More from your WhatsApp channels ----------
+  - {name: "New York Post", url: "https://news.google.com/rss/search?q=when:1d+site:nypost.com&hl=en-US&gl=US&ceid=US:en", lean: right (tabloid), stance: other, weight: 0.7, enabled: true}
+  - {name: "The Wall Street Journal", url: "https://news.google.com/rss/search?q=when:1d+site:wsj.com&hl=en-US&gl=US&ceid=US:en", lean: center-right (business), stance: finance, weight: 1.1, enabled: true}
+  - {name: "World Economic Forum", url: "https://news.google.com/rss/search?q=when:3d+site:weforum.org&hl=en-US&gl=US&ceid=US:en", lean: global business, stance: industry, weight: 0.8, lookback_hours: 72, enabled: true}
+  - {name: "World Health Organization", url: "https://www.who.int/rss-feeds/news-english.xml", lean: official (UN health), stance: fitness, weight: 0.9, lookback_hours: 72, enabled: true}

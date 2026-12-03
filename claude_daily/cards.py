@@ -25,6 +25,25 @@ def _cls(item) -> str:
     return "telegram" if item.kind == "telegram" else (item.stance or "other")
 
 
+_LEB = re.compile(r"\b(leban\w*|beirut|hezbollah|litani|nabatieh|sidon|baalbek|bekaa|dahieh|aoun|berri|unifil)\b", re.I)
+_FOOT = re.compile(r"\b(football|soccer|premier league|la liga|serie a|bundesliga|ligue 1|champions league|europa league|uefa|fifa|world cup|"
+                   r"liverpool|arsenal|chelsea|tottenham|man(chester)? (united|city|utd)|newcastle|aston villa|barcelona|bar[cç]a|real madrid|"
+                   r"atletico|atleti|bayern|juventus|inter milan|ac milan|psg|anfield|salah|transfer|striker|midfielder|goalkeeper|penalty)\b", re.I)
+
+
+def _tags(st, srcs) -> list[str]:
+    """Source kinds, plus Lebanon / Football by content so other outlets' stories land in those tabs too."""
+    tags = {s["cls"] for s in srcs}
+    heads = " ".join(i.title for i in st.items)
+    if _LEB.search(heads) and tags & {"critical", "factual", "other", "telegram", "lebanon"}:
+        tags.add("lebanon")
+    if "sports" in tags and _FOOT.search(heads):
+        tags.add("football")
+    if "football" in tags:
+        tags.add("sports")
+    return sorted(tags)
+
+
 def _text(item) -> str:
     """The fullest text we have for an item, without its headline repeated."""
     text = item.body if len(item.body) > len(item.summary) else item.summary
@@ -181,7 +200,7 @@ def feed(stories: list[Story], top: int, briefs: dict | None = None) -> dict:
             "brief": brief, "angles": angles,
             "time": st.latest.isoformat(), "sources": srcs, "score": round(st.score, 4),
             "kw": sorted(tokens(" ".join(i.title for i in st.items)))[:25],
-            "tags": sorted({s["cls"] for s in srcs}),
+            "tags": _tags(st, srcs),
             # Two+ hidden-angle signals (e.g. dormant wallets + panic, or a federal directive + sell-off) = "Under the radar"
             "radar": len(getattr(st, "angles", [])) >= 2,
             "breaking": getattr(st, "breaking", 0) > 0,

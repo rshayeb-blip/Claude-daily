@@ -41,8 +41,6 @@ def _tags(st, srcs) -> list[str]:
     is_foot = bool(_FOOT.search(heads))
     if _LEB.search(text) and (from_leb or tags & {"critical", "factual", "other", "telegram"}):
         tags.add("lebanon")
-    elif from_leb and is_foot:
-        tags |= {"football", "sports"}  # a Lebanese outlet's football story
     elif from_leb and not tags:
         tags.add("factual")  # a Lebanese outlet's other non-Lebanon story: regular news
     if is_foot and "sports" in tags:

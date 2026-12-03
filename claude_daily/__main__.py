@@ -38,6 +38,11 @@ def build(send: bool = True, use_telegram: bool = True, open_page: bool = False)
         print(f"  · Telegram: {len(got)} posts")
         items += got
 
+    # Niche outlets stay on their beat: a Lebanese outlet's football/sports items repeat what the
+    # football sources already have, so they're dropped (unless the story is about Lebanon).
+    before = len(items)
+    items = [i for i in items if not (i.stance == "lebanon" and cards._FOOT.search(i.title) and not cards._LEB.search(i.title + " " + i.summary[:300]))]
+    print(f"  · Off-beat items dropped: {before - len(items)}")
     stories = rank.score(rank.cluster(items, float(cfg.get("dedupe_threshold", 0.55))), cfg.get("ranking", {}))
     rank.mark_breaking(stories, cfg.get("breaking", {}))
     print(f"{len(items)} items -> {len(stories)} stories ({sum(s.breaking > 0 for s in stories)} breaking)")

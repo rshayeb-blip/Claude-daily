@@ -159,9 +159,9 @@ sources:
   - {name: "Bodybuilding.com", url: "https://news.google.com/rss/search?q=when:7d+site:bodybuilding.com&hl=en-US&gl=US&ceid=US:en", lean: fitness, stance: fitness, weight: 1.0, lookback_hours: 168, enabled: true}
 
   # ---------- Lebanon (own tab) ----------
-  - {name: "961 News", url: "https://www.the961.com/feed/", lean: independent (Lebanon), stance: lebanon, weight: 1.1, enabled: true}
+  - {name: "961 News", url: "https://www.the961.com/feed/", lean: independent (Lebanon), stance: lebanon, weight: 1.1, lookback_hours: 48, enabled: true}
   - {name: "961 (via Google News)", url: "https://news.google.com/rss/search?q=when:2d+site:the961.com&hl=en-US&gl=US&ceid=US:en", lean: independent (Lebanon), stance: lebanon, weight: 1.0, lookback_hours: 48, enabled: true}
-  - {name: "Megaphone News", url: "https://news.google.com/rss/search?q=when:2d+site:megaphone.news&hl=en-US&gl=US&ceid=US:en", lean: independent (Lebanon), stance: lebanon, weight: 1.1, lookback_hours: 48, enabled: true}
+  - {name: "Megaphone News", url: "https://news.google.com/rss/search?q=when:7d+site:megaphone.news&hl=en-US&gl=US&ceid=US:en", lean: independent (Lebanon), stance: lebanon, weight: 1.1, lookback_hours: 168, enabled: true}
   - {name: "L'Orient Today", url: "https://news.google.com/rss/search?q=when:1d+site:lorientlejour.com&hl=en-US&gl=US&ceid=US:en", lean: center (Lebanon), stance: lebanon, weight: 1.1, enabled: true}
   - {name: "Naharnet", url: "https://news.google.com/rss/search?q=when:1d+site:naharnet.com&hl=en-US&gl=US&ceid=US:en", lean: center (Lebanon), stance: lebanon, weight: 0.9, enabled: true}
   - {name: "National News Agency (Lebanon)", url: "https://news.google.com/rss/search?q=when:1d+site:nna-leb.gov.lb&hl=en-US&gl=US&ceid=US:en", lean: state (Lebanon), stance: lebanon, weight: 0.8, enabled: true}
@@ -169,7 +169,7 @@ sources:
 
   # ---------- Football (own tab) ----------
   - {name: "Liverpool FC", url: "https://news.google.com/rss/search?q=when:2d+site:liverpoolfc.com&hl=en-US&gl=US&ceid=US:en", lean: club (official), stance: football, weight: 1.2, lookback_hours: 48, enabled: true}
-  - {name: "Liverpool news", url: "https://news.google.com/rss/search?q=when:1d+Liverpool+(Slot+OR+Anfield+OR+%22Premier+League%22+OR+Salah+OR+Reds)&hl=en-US&gl=US&ceid=US:en", lean: topic search, stance: football, weight: 1.1, enabled: true}
+  - {name: "Liverpool news", url: "https://news.google.com/rss/search?q=when:1d+%22Liverpool+FC%22&hl=en-US&gl=US&ceid=US:en", lean: topic search, stance: football, weight: 1.1, enabled: true}
   - {name: "Transfermarkt", url: "https://news.google.com/rss/search?q=when:2d+site:transfermarkt.com+OR+site:transfermarkt.co.uk+OR+site:transfermarkt.us&hl=en-US&gl=US&ceid=US:en", lean: football data, stance: football, weight: 1.0, lookback_hours: 48, enabled: true}
   - {name: "Transfer news", url: "https://news.google.com/rss/search?q=when:1d+(transfer+OR+signing)+(%22Premier+League%22+OR+%22La+Liga%22+OR+%22Serie+A%22+OR+Bundesliga)&hl=en-US&gl=US&ceid=US:en", lean: topic search, stance: football, weight: 0.9, enabled: true}
   - {name: "BBC Football", url: "https://feeds.bbci.co.uk/sport/football/rss.xml", lean: sports, stance: football, weight: 1.0, enabled: true}
@@ -178,4 +178,4 @@ sources:
   - {name: "New York Post", url: "https://news.google.com/rss/search?q=when:1d+site:nypost.com&hl=en-US&gl=US&ceid=US:en", lean: right (tabloid), stance: other, weight: 0.7, enabled: true}
   - {name: "The Wall Street Journal", url: "https://news.google.com/rss/search?q=when:1d+site:wsj.com&hl=en-US&gl=US&ceid=US:en", lean: center-right (business), stance: finance, weight: 1.1, enabled: true}
   - {name: "World Economic Forum", url: "https://news.google.com/rss/search?q=when:3d+site:weforum.org&hl=en-US&gl=US&ceid=US:en", lean: global business, stance: industry, weight: 0.8, lookback_hours: 72, enabled: true}
-  - {name: "World Health Organization", url: "https://www.who.int/rss-feeds/news-english.xml", lean: official (UN health), stance: fitness, weight: 0.9, lookback_hours: 72, enabled: true}
+  - {name: "World Health Organization", url: "https://news.google.com/rss/search?q=when:3d+site:who.int&hl=en-US&gl=US&ceid=US:en", lean: official (UN health), stance: fitness, weight: 0.9, lookback_hours: 72, enabled: true}

@@ -100,7 +100,9 @@ sources:
   - {name: "MarketWatch", url: "https://feeds.content.dowjones.io/public/rss/mw_topstories", lean: markets, stance: finance, weight: 1.0, enabled: true}
   - {name: "Investor's Business Daily", url: "https://news.google.com/rss/search?q=when:1d+site:investors.com&hl=en-US&gl=US&ceid=US:en", lean: markets, stance: finance, weight: 0.9, enabled: true}
   - {name: "The Motley Fool", url: "https://www.fool.com/feeds/index.aspx", lean: investing, stance: finance, weight: 0.8, enabled: true}
-  - {name: "Business Insider", url: "https://news.google.com/rss/search?q=when:1d+site:businessinsider.com&hl=en-US&gl=US&ceid=US:en", lean: business, stance: finance, weight: 0.8, enabled: true}
+  - {name: "Business Insider", url: "https://news.google.com/rss/search?q=when:1d+site:businessinsider.com&hl=en-US&gl=US&ceid=US:en", lean: business, stance: industry, weight: 1.0, enabled: true}
+  # BI's own feed (the same stories as its WhatsApp channel): life, work and money features for For you
+  - {name: "Business Insider (life & work)", url: "https://feeds.businessinsider.com/custom/all", lean: business & lifestyle, stance: life, weight: 1.0, lookback_hours: 48, enabled: true}
   - {name: "Forbes", url: "https://news.google.com/rss/search?q=when:1d+site:forbes.com&hl=en-US&gl=US&ceid=US:en", lean: business, stance: finance, weight: 0.8, enabled: true}
   - {name: "International Business Times", url: "https://news.google.com/rss/search?q=when:1d+site:ibtimes.com&hl=en-US&gl=US&ceid=US:en", lean: business, stance: finance, weight: 0.7, enabled: true}
   - {name: "Business Standard", url: "https://news.google.com/rss/search?q=when:1d+site:business-standard.com&hl=en-US&gl=US&ceid=US:en", lean: business (India), stance: finance, weight: 0.7, enabled: true}

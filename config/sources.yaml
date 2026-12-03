@@ -159,9 +159,9 @@ sources:
   - {name: "Bodybuilding.com", url: "https://news.google.com/rss/search?q=when:7d+site:bodybuilding.com&hl=en-US&gl=US&ceid=US:en", lean: fitness, stance: fitness, weight: 1.0, lookback_hours: 168, enabled: true}
 
   # ---------- Lebanon (own tab) ----------
-  - {name: "961 News", url: "https://www.the961.com/feed/", lean: independent (Lebanon), stance: lebanon, weight: 1.1, lookback_hours: 48, enabled: true}
+  - {name: "961 News", url: "https://www.the961.com/feed/", lean: independent (Lebanon), stance: lebanon, weight: 1.1, lookback_hours: 48, enabled: false}
   - {name: "961 (via Google News)", url: "https://news.google.com/rss/search?q=when:2d+site:the961.com&hl=en-US&gl=US&ceid=US:en", lean: independent (Lebanon), stance: lebanon, weight: 1.0, lookback_hours: 48, enabled: true}
-  - {name: "Megaphone News", url: "https://news.google.com/rss/search?q=when:7d+site:megaphone.news&hl=en-US&gl=US&ceid=US:en", lean: independent (Lebanon), stance: lebanon, weight: 1.1, lookback_hours: 168, enabled: true}
+  - {name: "Megaphone News", url: "https://news.google.com/rss/search?q=when:7d+site:megaphone.news&hl=en-US&gl=US&ceid=US:en", lean: independent (Lebanon), stance: lebanon, weight: 1.1, lookback_hours: 168, enabled: false}
   - {name: "L'Orient Today", url: "https://news.google.com/rss/search?q=when:1d+site:lorientlejour.com&hl=en-US&gl=US&ceid=US:en", lean: center (Lebanon), stance: lebanon, weight: 1.1, enabled: true}
   - {name: "Naharnet", url: "https://news.google.com/rss/search?q=when:1d+site:naharnet.com&hl=en-US&gl=US&ceid=US:en", lean: center (Lebanon), stance: lebanon, weight: 0.9, enabled: true}
   - {name: "National News Agency (Lebanon)", url: "https://news.google.com/rss/search?q=when:1d+site:nna-leb.gov.lb&hl=en-US&gl=US&ceid=US:en", lean: state (Lebanon), stance: lebanon, weight: 0.8, enabled: true}

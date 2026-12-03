@@ -161,11 +161,19 @@ sources:
   # ---------- Lebanon (own tab) ----------
   - {name: "961 News", url: "https://www.the961.com/feed/", lean: independent (Lebanon), stance: lebanon, weight: 1.1, lookback_hours: 48, enabled: false}
   - {name: "961 (via Google News)", url: "https://news.google.com/rss/search?q=when:2d+site:the961.com&hl=en-US&gl=US&ceid=US:en", lean: independent (Lebanon), stance: lebanon, weight: 1.0, lookback_hours: 48, enabled: true}
-  - {name: "Megaphone News", url: "https://news.google.com/rss/search?q=when:7d+site:megaphone.news&hl=en-US&gl=US&ceid=US:en", lean: independent (Lebanon), stance: lebanon, weight: 1.1, lookback_hours: 168, enabled: false}
+  - {name: "Megaphone News", url: "https://megaphone.news/rss", lean: independent (Lebanon), stance: lebanon, weight: 1.1, lookback_hours: 72, enabled: true}
   - {name: "L'Orient Today", url: "https://news.google.com/rss/search?q=when:1d+site:lorientlejour.com&hl=en-US&gl=US&ceid=US:en", lean: center (Lebanon), stance: lebanon, weight: 1.1, enabled: true}
   - {name: "Naharnet", url: "https://news.google.com/rss/search?q=when:1d+site:naharnet.com&hl=en-US&gl=US&ceid=US:en", lean: center (Lebanon), stance: lebanon, weight: 0.9, enabled: true}
   - {name: "National News Agency (Lebanon)", url: "https://news.google.com/rss/search?q=when:1d+site:nna-leb.gov.lb&hl=en-US&gl=US&ceid=US:en", lean: state (Lebanon), stance: lebanon, weight: 0.8, enabled: true}
   - {name: "Lebanon news", url: "https://news.google.com/rss/search?q=when:1d+(Lebanon+OR+Beirut+OR+Hezbollah)&hl=en-US&gl=US&ceid=US:en", lean: topic search, stance: lebanon, weight: 1.0, enabled: true}
+
+  # Lebanon reads: culture, food, history, travel, people (not just news); kept for a week
+  - {name: "Lebanon culture & food", url: "https://news.google.com/rss/search?q=when:7d+(Lebanon+OR+Lebanese+OR+Beirut)+(culture+OR+food+OR+cuisine+OR+recipe+OR+heritage+OR+history+OR+artist+OR+film+OR+music+OR+novel)&hl=en-US&gl=US&ceid=US:en", lean: features, stance: lebanon, weight: 0.9, lookback_hours: 168, enabled: true}
+  - {name: "Lebanon travel & places", url: "https://news.google.com/rss/search?q=when:7d+(Lebanon+OR+Beirut+OR+Byblos+OR+Batroun+OR+Baalbek+OR+Jounieh)+(travel+OR+tourism+OR+hike+OR+village+OR+restaurant+OR+beach+OR+ruins)&hl=en-US&gl=US&ceid=US:en", lean: features, stance: lebanon, weight: 0.8, lookback_hours: 168, enabled: true}
+  - {name: "Lebanese people & diaspora", url: "https://news.google.com/rss/search?q=when:7d+(Lebanese-American+OR+%22Lebanese+diaspora%22+OR+%22Lebanese+chef%22+OR+%22Lebanese+designer%22+OR+%22Lebanese+entrepreneur%22)&hl=en-US&gl=US&ceid=US:en", lean: features, stance: lebanon, weight: 0.8, lookback_hours: 168, enabled: true}
+  - {name: "Executive Magazine", url: "https://news.google.com/rss/search?q=when:7d+site:executive-magazine.com&hl=en-US&gl=US&ceid=US:en", lean: business (Lebanon), stance: lebanon, weight: 0.9, lookback_hours: 168, enabled: true}
+  - {name: "Beirut Today", url: "https://news.google.com/rss/search?q=when:7d+site:beirut-today.com&hl=en-US&gl=US&ceid=US:en", lean: independent (Lebanon), stance: lebanon, weight: 0.9, lookback_hours: 168, enabled: true}
+  - {name: "L'Orient Today culture", url: "https://news.google.com/rss/search?q=when:7d+site:lorientlejour.com+(culture+OR+food+OR+heritage+OR+art+OR+books)&hl=en-US&gl=US&ceid=US:en", lean: center (Lebanon), stance: lebanon, weight: 0.9, lookback_hours: 168, enabled: true}
 
   # ---------- Football (own tab) ----------
   - {name: "Liverpool FC", url: "https://news.google.com/rss/search?q=when:2d+site:liverpoolfc.com&hl=en-US&gl=US&ceid=US:en", lean: club (official), stance: football, weight: 1.2, lookback_hours: 48, enabled: true}
@@ -179,10 +187,3 @@ sources:
   - {name: "The Wall Street Journal", url: "https://news.google.com/rss/search?q=when:1d+site:wsj.com&hl=en-US&gl=US&ceid=US:en", lean: center-right (business), stance: finance, weight: 1.1, enabled: true}
   - {name: "World Economic Forum", url: "https://news.google.com/rss/search?q=when:3d+site:weforum.org&hl=en-US&gl=US&ceid=US:en", lean: global business, stance: industry, weight: 0.8, lookback_hours: 72, enabled: true}
   - {name: "World Health Organization", url: "https://news.google.com/rss/search?q=when:3d+site:who.int&hl=en-US&gl=US&ceid=US:en", lean: official (UN health), stance: fitness, weight: 0.9, lookback_hours: 72, enabled: true}
-  # ---- temporary probes ----
-  - {name: "Megaphone probe feed", url: "https://megaphone.news/feed/", lean: probe, stance: lebanon, weight: 0.1, lookback_hours: 720, enabled: true}
-  - {name: "Megaphone probe rss", url: "https://megaphone.news/rss", lean: probe, stance: lebanon, weight: 0.1, lookback_hours: 720, enabled: true}
-  - {name: "Megaphone probe en feed", url: "https://megaphone.news/en/feed/", lean: probe, stance: lebanon, weight: 0.1, lookback_hours: 720, enabled: true}
-  - {name: "Megaphone probe GN ar", url: "https://news.google.com/rss/search?q=site:megaphone.news&hl=ar&gl=LB&ceid=LB:ar", lean: probe, stance: lebanon, weight: 0.1, lookback_hours: 720, enabled: true}
-  - {name: "Megaphone probe GN name", url: "https://news.google.com/rss/search?q=%22Megaphone%22+Lebanon+when:7d&hl=en-US&gl=US&ceid=US:en", lean: probe, stance: lebanon, weight: 0.1, lookback_hours: 720, enabled: true}
-  - {name: "Megaphone probe GN ar name", url: "https://news.google.com/rss/search?q=%22%D9%85%D9%8A%D8%BA%D8%A7%D9%81%D9%88%D9%86%22+when:7d&hl=ar&gl=LB&ceid=LB:ar", lean: probe, stance: lebanon, weight: 0.1, lookback_hours: 720, enabled: true}

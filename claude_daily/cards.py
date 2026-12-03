@@ -25,22 +25,32 @@ def _cls(item) -> str:
     return "telegram" if item.kind == "telegram" else (item.stance or "other")
 
 
-_LEB = re.compile(r"\b(leban\w*|beirut|hezbollah|litani|nabatieh|sidon|baalbek|bekaa|dahieh|aoun|berri|unifil)\b", re.I)
+_LEB = re.compile(r"\b(leban\w*|beirut\w*|hezbollah|hizbullah|litani|nabatieh|sidon|saida|baalbek|bekaa|dahieh|dahiyeh|aoun|berri|nawaf salam|unifil|marjayoun|bint jbeil|naqoura)\b|لبنان|اللبناني|بيروت|حزب الله|الضاحية|الجنوب اللبناني|صيدا|صور|بعلبك|البقاع", re.I)
 _FOOT = re.compile(r"\b(football|soccer|premier league|la liga|serie a|bundesliga|ligue 1|champions league|europa league|uefa|fifa|world cup|"
                    r"liverpool|arsenal|chelsea|tottenham|man(chester)? (united|city|utd)|newcastle|aston villa|barcelona|bar[cç]a|real madrid|"
-                   r"atletico|atleti|bayern|juventus|inter milan|ac milan|psg|anfield|salah|transfer|striker|midfielder|goalkeeper|penalty)\b", re.I)
+                   r"atletico|atleti|bayern|juventus|inter milan|ac milan|psg|anfield|salah|lfc|transfer|striker|midfielder|goalkeeper|penalty|hat-?trick|ballon d.or|players? of the year|goals?|cup final|derby)\b", re.I)
 
 
 def _tags(st, srcs) -> list[str]:
-    """Source kinds, plus Lebanon / Football by content so other outlets' stories land in those tabs too."""
+    """Source kinds, but Lebanon and Football go by what the story is about, not by who published it."""
     tags = {s["cls"] for s in srcs}
     heads = " ".join(i.title for i in st.items)
-    if _LEB.search(heads) and tags & {"critical", "factual", "other", "telegram", "lebanon"}:
+    text = heads + " " + " ".join(i.summary[:300] for i in st.items)
+    from_leb = "lebanon" in tags
+    tags.discard("lebanon")
+    is_foot = bool(_FOOT.search(heads))
+    if _LEB.search(text) and (from_leb or tags & {"critical", "factual", "other", "telegram"}):
         tags.add("lebanon")
-    if "sports" in tags and _FOOT.search(heads):
+    elif from_leb and is_foot:
+        tags |= {"football", "sports"}  # a Lebanese outlet's football story
+    elif from_leb and not tags:
+        tags.add("factual")  # a Lebanese outlet's other non-Lebanon story: regular news
+    if is_foot and "sports" in tags:
         tags.add("football")
     if "football" in tags:
         tags.add("sports")
+        if not is_foot:
+            tags.discard("football")  # a football outlet's non-football item
     return sorted(tags)
 
 

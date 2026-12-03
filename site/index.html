@@ -174,7 +174,8 @@ const ICON = {
   up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10v11M15 5l-1 5h5.5a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 18.3 21H7V10l4-7a2 2 0 0 1 4 2z"/></svg>',
   down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 14V3M9 19l1-5H4.5a2 2 0 0 1-2-2.3l1.2-7A2 2 0 0 1 5.7 3H17v11l-4 7a2 2 0 0 1-4-2z"/></svg>'};
 const inWorld = s => s.tags.some(t => WORLD.includes(t));
-function kicker(s){
+function kicker(s){ return kicker0(s) + (s.radar ? " · Under the radar" : ""); }
+function kicker0(s){
   const sec = Object.keys(SECTION).find(k => s.tags.includes(k));
   if (sec === "literature") return (s.sources[0]?.name || "").split(" · ")[0];  // just the author
   if (sec === "magazine") return SECTION[sec] + " · " + (s.sources[0]?.name || "").split(" · ")[0];

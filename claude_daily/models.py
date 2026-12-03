@@ -24,6 +24,7 @@ class Story:
     """A cluster of items that report the same thing."""
     items: list[Item] = field(default_factory=list)
     score: float = 0.0
+    angles: list[str] = field(default_factory=list)  # hidden-angle signal groups matched by rank.score
 
     @property
     def lead(self) -> Item:

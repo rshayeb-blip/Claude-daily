@@ -34,5 +34,14 @@ ranking:
   keyword_boost: 0.5              # per matched priority keyword
   priority_keywords: [gaza, palestine, west bank, israel, lebanon, iran, yemen, syria, uae, dubai, ceasefire, un security council, red sea, suez, hormuz, jebel ali, dp world, ad ports, container shipping, freight rates]
   muted_keywords: []
+  # "Under the radar" boost: stories with a hidden-angle signal rise in every tab (not just crypto).
+  # Each distinct signal group that matches adds angle_boost (max 3 groups). Patterns are regex.
+  angle_boost: 0.7
+  angle_signals:
+    dormant:  ['dormant', 'long[- ]dormant', 'satoshi[- ]era', 'untouched (since|for)', 'woke up', 'wakes? up after', 'reactivated']
+    whales:   ['whales?', 'whale alert', 'large holders?', 'on[- ]chain', 'smart money', 'insider (selling|buying|trading)', 'stake (sale|sold)', 'quietly (bought|sold|moved)', 'unusual options', 'dark pool', '13f']
+    panic:    ['panic', 'plunges?', 'plummets?', '(market|stock|crypto|bitcoin) crash(es|ed)?', 'liquidations?', 'sell[- ]?off', 'capitulation', 'flash crash', 'bank run', 'contagion', 'outflows?', 'margin call', 'circuit breaker']
+    federal:  ['federal reserve', 'the fed', 'executive order', 'directive', 'treasury', 'sec (charges|sues|probe|approves|rejects)', 'regulators?', 'sanctions?', 'emergency (order|rule|meeting)', 'white house', 'congress (passes|votes)', 'central bank']
+    intel:    ['nsa', 'cisa', 'intelligence (warning|agencies|officials)', 'classified', 'leaked', 'whistleblower', 'quietly', 'little[- ]noticed', 'buried', 'behind the scenes', 'post[- ]quantum', 'quantum']
 # Two stories are merged when their titles overlap this much (0-1)
 dedupe_threshold: 0.55

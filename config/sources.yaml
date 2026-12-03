@@ -115,6 +115,17 @@ sources:
   - {name: "Stock markets", url: "https://news.google.com/rss/search?q=when:1d+(%22stock+market%22+OR+%22wall+street%22+OR+nasdaq+OR+%22S%26P+500%22+OR+DFM+OR+ADX+OR+Tadawul)&hl=en-US&gl=US&ceid=US:en", lean: topic search, stance: finance, weight: 1.0, enabled: true}
   - {name: "Crypto markets", url: "https://news.google.com/rss/search?q=when:1d+(bitcoin+OR+ethereum+OR+crypto)+price&hl=en-US&gl=US&ceid=US:en", lean: topic search, stance: finance, weight: 1.0, enabled: true}
 
+  # ---------- Under-the-radar angles (whales, dormant wallets, insiders, federal moves, panics) ----------
+  - {name: "Whale & dormant wallet moves", url: "https://news.google.com/rss/search?q=when:1d+(whale+OR+whales+OR+%22dormant+wallet%22+OR+%22dormant+bitcoin%22+OR+%22whale+alert%22+OR+%22satoshi-era%22+OR+%22on-chain%22)&hl=en-US&gl=US&ceid=US:en", lean: on-chain / topic search, stance: finance, weight: 1.1, enabled: true}
+  - {name: "Insider & big-holder moves", url: "https://news.google.com/rss/search?q=when:1d+(%22insider+selling%22+OR+%22insider+buying%22+OR+%2213F%22+OR+%22stake+sale%22+OR+%22unusual+options%22+OR+%22dark+pool%22+OR+%22quietly+sold%22+OR+%22quietly+bought%22)&hl=en-US&gl=US&ceid=US:en", lean: topic search, stance: finance, weight: 1.0, enabled: true}
+  - {name: "Federal & regulator moves", url: "https://news.google.com/rss/search?q=when:1d+(%22executive+order%22+OR+directive+OR+%22Federal+Reserve%22+OR+%22emergency+rule%22+OR+%22SEC+charges%22+OR+%22Treasury+sanctions%22)+(markets+OR+investors+OR+banks+OR+crypto+OR+oil)&hl=en-US&gl=US&ceid=US:en", lean: topic search, stance: finance, weight: 1.0, enabled: true}
+  - {name: "Market panic & shocks", url: "https://news.google.com/rss/search?q=when:1d+(panic+OR+plunge+OR+liquidations+OR+%22sell-off%22+OR+%22flash+crash%22+OR+capitulation+OR+outflows)+(stocks+OR+bitcoin+OR+gold+OR+oil+OR+bonds+OR+markets)&hl=en-US&gl=US&ceid=US:en", lean: topic search, stance: finance, weight: 1.0, enabled: true}
+  - {name: "Security & intelligence advisories", url: "https://news.google.com/rss/search?q=when:1d+(NSA+OR+CISA+OR+%22intelligence+agencies%22+OR+%22post-quantum%22)+(warning+OR+advisory+OR+directive+OR+urgent)&hl=en-US&gl=US&ceid=US:en", lean: topic search, stance: tech, weight: 1.0, enabled: true}
+  - {name: "The Block", url: "https://www.theblock.co/rss.xml", lean: crypto, stance: finance, weight: 0.9, enabled: true}
+  - {name: "Decrypt", url: "https://decrypt.co/feed", lean: crypto, stance: finance, weight: 0.8, enabled: true}
+  - {name: "Federal Reserve", url: "https://www.federalreserve.gov/feeds/press_all.xml", lean: official (US central bank), stance: finance, weight: 1.0, enabled: true}
+  - {name: "SEC (via Google News)", url: "https://news.google.com/rss/search?q=when:1d+site:sec.gov&hl=en-US&gl=US&ceid=US:en", lean: official (US regulator), stance: finance, weight: 0.9, enabled: true}
+
   # ---------- Sports ----------
   - {name: "talkSPORT", url: "https://talksport.com/feed/", lean: sports, stance: sports, weight: 1.0, enabled: true}
   - {name: "theScore", url: "https://news.google.com/rss/search?q=when:1d+site:thescore.com&hl=en-US&gl=US&ceid=US:en", lean: sports, stance: sports, weight: 0.9, enabled: true}

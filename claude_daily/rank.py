@@ -56,6 +56,8 @@ def score(stories: list[Story], rcfg: dict, now: datetime | None = None) -> list
     kboost = float(rcfg.get("keyword_boost", 0.5))
     priority = [k.lower() for k in rcfg.get("priority_keywords", [])]
     muted = [k.lower() for k in rcfg.get("muted_keywords", [])]
+    aboost = float(rcfg.get("angle_boost", 0.7))
+    signals = {g: re.compile(r"\b(" + "|".join(p) + r")\b", re.I) for g, p in (rcfg.get("angle_signals") or {}).items()}
 
     kept = []
     for st in stories:
@@ -69,6 +71,8 @@ def score(stories: list[Story], rcfg: dict, now: datetime | None = None) -> list
         kw = sum(1 for k in priority if _matches(text, k))
         views = max((i.views or 0) for i in st.items)
         popularity = math.log10(views + 1) / 10  # small nudge for widely viewed Telegram posts
-        st.score = base * recency * (1 + bonus * (n_sources - 1) + kboost * kw + popularity)
+        st.angles = [g for g, rx in signals.items() if rx.search(text)]
+        st.score = base * recency * (1 + bonus * (n_sources - 1) + kboost * kw + popularity
+                                     + aboost * min(3, len(st.angles)))
         kept.append(st)
     return sorted(kept, key=lambda s: s.score, reverse=True)

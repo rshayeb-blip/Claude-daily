@@ -179,6 +179,8 @@ def feed(stories: list[Story], top: int, briefs: dict | None = None) -> dict:
             "time": st.latest.isoformat(), "sources": srcs, "score": round(st.score, 4),
             "kw": sorted(tokens(" ".join(i.title for i in st.items)))[:25],
             "tags": sorted({s["cls"] for s in srcs}),
+            # Two+ hidden-angle signals (e.g. dormant wallets + panic, or a federal directive + sell-off) = "Under the radar"
+            "radar": len(getattr(st, "angles", [])) >= 2,
         })
     cov: dict[str, list[int]] = {}
     for o in out:

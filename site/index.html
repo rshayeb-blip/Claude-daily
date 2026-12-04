@@ -19,6 +19,7 @@ header{position:sticky;top:0;z-index:5;background:var(--bg)}
 .top{display:flex;align-items:baseline;gap:10px;padding:18px 20px 4px}
 .top h1{font-size:24px;font-weight:800;letter-spacing:-.02em}
 .upd{color:var(--muted);font-size:13px;flex:1}
+#reload.spin{animation:spin .8s linear infinite;color:var(--accent)}@keyframes spin{to{transform:rotate(360deg)}}
 #bell{margin-left:auto;display:flex;align-self:center}#bell.on{color:var(--accent)}
 .alertbox textarea{width:100%;height:110px;font:12px/1.4 ui-monospace,monospace;background:var(--box);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px;margin:12px 0;word-break:break-all}
 .alertbox .go{border:0;border-radius:999px;background:var(--accent);color:#fff;font-weight:600;padding:11px 22px;font-size:15px}
@@ -173,7 +174,7 @@ function vote(s, dir){
   savePrefs();
   toast(prev === dir ? "Removed" : dir > 0 ? "👍 More like this" : "👎 Less like this. Hidden");
 }
-function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 1600); }
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 2600); }
 
 const WORLD = ["critical","factual","other","telegram"];
 const SECTION = {lebanon:"Lebanon", football:"Football", magazine:"Magazines", literature:"Reading", fitness:"Health", industry:"Business", finance:"Finance", sports:"Sports", tech:"Tech & science", life:"Life"};
@@ -340,7 +341,15 @@ $("#filters").onclick = e => {
   filter = b.dataset.f; document.querySelectorAll("#filters button").forEach(x => x.setAttribute("aria-pressed", x === b));
   store.set("tab", filter); render(); window.scrollTo(0, 0);
 };
-$("#reload").onclick = () => load();
+$("#reload").onclick = async () => {
+  const b = $("#reload"); if (b.classList.contains("spin")) return;
+  b.classList.add("spin");
+  const before = new Set(stories.map(x => normT(x.title))), was = $("#upd").textContent;
+  await load();
+  b.classList.remove("spin");
+  const fresh = stories.filter(x => !before.has(normT(x.title))).length;
+  toast(fresh ? `${fresh} new ${fresh === 1 ? "story" : "stories"}` : `Up to date. ${$("#upd").textContent || was}. New stories arrive every hour.`);
+};
 
 // ---- breaking-news alerts (Web Push) ----
 const VAPID = "BLCLeLUHQ9kDesLRhN7tl_7XouoEjD4V-kM3T4_9q82iN47PJqO5rwHQ-MVnQqegw4z0rumDhDHaLcvNh0Pdx90";

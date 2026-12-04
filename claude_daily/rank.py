@@ -37,7 +37,8 @@ def cluster(items: list[Item], threshold: float) -> list[Story]:
             s = similarity(toks, stoks)
             if s > best_sim:
                 best, best_sim = (st, stoks), s
-        if best and best_sim >= threshold and len(toks) >= 3:
+        # 3+ shared words: short Telegram labels like "Yemen's Foreign Ministry:" must not swallow unrelated posts
+        if best and best_sim >= threshold and len(toks) >= 3 and len(toks & best[1]) >= 3:
             best[0].items.append(it)
             best[1].update(toks)
         else:

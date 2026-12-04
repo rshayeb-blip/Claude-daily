@@ -31,15 +31,32 @@ _FOOT = re.compile(r"\b(football|soccer|premier league|la liga|serie a|bundeslig
                    r"atletico|atleti|bayern|juventus|inter milan|ac milan|psg|anfield|salah|lfc|transfer|striker|midfielder|goalkeeper|penalty|hat-?trick|ballon d.or|players? of the year|goals?|cup final|derby)\b", re.I)
 
 
+from collections import Counter
+_LEB_WHY: Counter = Counter()
+
+
+def _about_lebanon(st, from_leb: bool) -> bool:
+    """Lebanon has to be the subject: named in the lead headline, or (for a Lebanese outlet or a
+    headline-less Telegram post) in the lead's opening line. A passing mention further down, or in
+    another outlet's copy, doesn't count."""
+    lead = st.lead
+    if _LEB.search(lead.title):
+        _LEB_WHY["headline"] += 1
+        return True
+    opening = re.split(r"(?<=[.!?\n])\s", lead.summary.strip(), maxsplit=1)[0][:220]
+    short_head = len(lead.title.split()) < 6
+    ok = (from_leb or short_head) and bool(_LEB.search(opening))
+    _LEB_WHY["opening line" if ok else ("rejected, Lebanese outlet" if from_leb else "rejected, passing mention")] += bool(ok or from_leb or _LEB.search(lead.summary))
+    return ok
+
+
 def _tags(st, srcs) -> list[str]:
     """Source kinds, but Lebanon and Football go by what the story is about, not by who published it."""
     tags = {s["cls"] for s in srcs}
-    heads = " ".join(i.title for i in st.items)
-    text = heads + " " + " ".join(i.summary[:300] for i in st.items)
     from_leb = "lebanon" in tags
     tags.discard("lebanon")
-    is_foot = bool(_FOOT.search(heads))
-    if _LEB.search(text) and (from_leb or tags & {"critical", "factual", "other", "telegram"}):
+    is_foot = bool(_FOOT.search(st.lead.title))
+    if (from_leb or tags & {"critical", "factual", "other", "telegram"}) and _about_lebanon(st, from_leb):
         tags.add("lebanon")
     elif from_leb and not tags:
         tags.add("factual")  # a Lebanese outlet's other non-Lebanon story: regular news
@@ -105,9 +122,10 @@ def dedupe(stories: list[Story]) -> list[Story]:
                 home = o
                 break
             if tt and o[3]:
-                st_ = len(tt & o[3]) / min(len(tt), len(o[3]))
+                shared = len(tt & o[3])
+                st_ = shared / min(len(tt), len(o[3]))
                 sb = len(bt & o[4]) / max(1, min(len(bt), len(o[4]))) if bt and o[4] else 0.0
-                if st_ >= 0.6 or (st_ >= 0.25 and sb >= 0.5):
+                if (st_ >= 0.6 and shared >= 3) or (st_ >= 0.25 and shared >= 2 and sb >= 0.5):
                     home = o
                     break
         if home:
@@ -213,6 +231,7 @@ def feed(stories: list[Story], top: int, briefs: dict | None = None) -> dict:
             "radar": len(getattr(st, "angles", [])) >= 2,
             "breaking": getattr(st, "breaking", 0) > 0,
         })
+    print("  · Lebanon tab check: " + ", ".join(f"{k} {v}" for k, v in sorted(_LEB_WHY.items())))
     cov: dict[str, list[int]] = {}
     for o in out:
         for t in o["tags"]:

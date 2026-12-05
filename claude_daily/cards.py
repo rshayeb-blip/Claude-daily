@@ -93,6 +93,22 @@ _BOILER = re.compile(r"[^.!?\n]*(did not use AI|didn.t use AI|forgive any (error
 _VIDEO = re.compile(r"\b(videos? (below|above|here)|watch (the |this )?(video|clip|footage)|footage (below|above|shows)|in the (video|clip)s? below|see (the )?(video|footage|clip))", re.I)
 
 
+# Database / index pages that search feeds sometimes return (WHO indicator pages, country lists, regional-office stubs).
+_JUNK_TITLE = re.compile(r"displaying indicators|sub[- ]?national units|data portal|country profile|indicator metadata|"
+                         r"\| ?OMS ?\||bureau r[ée]gional|regional office for|^(country|region)s?:|global health observatory|"
+                         r"\bdashboard\b|^page not found|^index of\b", re.I)
+
+
+def is_junk_page(item) -> bool:
+    if _JUNK_TITLE.search(item.title):
+        return True
+    if item.kind == "telegram":
+        return False  # some channels post in all caps; that's style, not a data page
+    text = (item.body or item.summary)[:600]
+    letters = [c for c in text if c.isalpha()]
+    return len(letters) > 120 and sum(c.isupper() for c in letters) / len(letters) > 0.6  # a shouted list of countries/names
+
+
 def deboiler(text: str) -> str:
     return re.sub(r"[ \t]{2,}", " ", _BOILER.sub("", text)).strip(" \n")
 

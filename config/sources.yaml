@@ -198,4 +198,4 @@ sources:
   - {name: "New York Post", url: "https://news.google.com/rss/search?q=when:1d+site:nypost.com&hl=en-US&gl=US&ceid=US:en", lean: right (tabloid), stance: other, weight: 0.7, enabled: true}
   - {name: "The Wall Street Journal", url: "https://news.google.com/rss/search?q=when:1d+site:wsj.com&hl=en-US&gl=US&ceid=US:en", lean: center-right (business), stance: finance, weight: 1.1, enabled: true}
   - {name: "World Economic Forum", url: "https://news.google.com/rss/search?q=when:3d+site:weforum.org&hl=en-US&gl=US&ceid=US:en", lean: global business, stance: industry, weight: 0.8, lookback_hours: 72, enabled: true}
-  - {name: "World Health Organization", url: "https://news.google.com/rss/search?q=when:3d+site:who.int&hl=en-US&gl=US&ceid=US:en", lean: official (UN health), stance: fitness, weight: 0.9, lookback_hours: 72, enabled: true}
+  - {name: "World Health Organization", url: "https://news.google.com/rss/search?q=when:3d+(site:who.int/news+OR+site:who.int/news-room+OR+site:who.int/emergencies)&hl=en-US&gl=US&ceid=US:en", lean: official (UN health), stance: fitness, weight: 0.9, lookback_hours: 72, enabled: true}

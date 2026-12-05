@@ -86,12 +86,34 @@ def _tags(st, srcs) -> list[str]:
     return sorted(tags)
 
 
+# Author/newsletter boilerplate that is never news ("I did not use AI to write this...", "Subscribe...").
+_BOILER = re.compile(r"[^.!?\n]*(did not use AI|didn.t use AI|forgive any (errors|typos)|\bsubscribe\b|paid subscri|share this post|leave a comment|"
+                     r"thanks for reading|support (my|our|this) (work|newsletter)|become a (paid )?(member|supporter)|this post is (public|free)|"
+                     r"follow us on|join (our|us on)|sign up for)[^.!?\n]*[.!?)]*\)?", re.I)
+_VIDEO = re.compile(r"\b(videos? (below|above|here)|watch (the |this )?(video|clip|footage)|footage (below|above|shows)|in the (video|clip)s? below|see (the )?(video|footage|clip))", re.I)
+
+
+def deboiler(text: str) -> str:
+    return re.sub(r"[ \t]{2,}", " ", _BOILER.sub("", text)).strip(" \n")
+
+
 def _text(item) -> str:
     """The fullest text we have for an item, without its headline repeated."""
     text = item.body if len(item.body) > len(item.summary) else item.summary
     if text.startswith(item.title):  # Telegram posts and some feeds repeat the headline
         text = text[len(item.title):].lstrip(" .:-\n")
-    return text
+    return deboiler(text)
+
+
+def _media(st) -> dict | None:
+    """Video or photos to show: the Telegram post itself, or an article that says its videos are below."""
+    for it in st.items:
+        if it.media:
+            return {"kind": it.media, "url": it.url, "where": "telegram" if it.kind == "telegram" else "article"}
+    for it in st.items:
+        if _VIDEO.search(it.body or it.summary):
+            return {"kind": "video", "url": it.url, "where": "article"}
+    return None
 
 
 _PICTO = re.compile("[\U0001F000-\U0001FAFF\U00002600-\U000027BF\U0001F1E6-\U0001F1FF\u2190-\u21FF\u2B00-\u2BFF\uFE0F\u200D]+")
@@ -162,7 +184,7 @@ _SENT = re.compile(r"(?<=[.!?])[\"”’]?\s+(?=[A-Z\"“‘])")
 def auto_brief(st, body: str) -> dict | None:
     """A free, no-AI briefing: the outlet's own summary as the hook, plus the next few
     informative sentences of the article as key points."""
-    lead_sum = max((i.summary for i in st.items if len(i.summary) > 60 and not i.summary.startswith(i.title)),
+    lead_sum = max((deboiler(i.summary) for i in st.items if len(i.summary) > 60 and not i.summary.startswith(i.title)),
                    key=len, default="")
     summary = dek(lead_sum, 260) if lead_sum else dek(body, 260)
     if not summary:
@@ -247,6 +269,7 @@ def feed(stories: list[Story], top: int, briefs: dict | None = None) -> dict:
             # Two+ hidden-angle signals (e.g. dormant wallets + panic, or a federal directive + sell-off) = "Under the radar"
             "radar": len(getattr(st, "angles", [])) >= 2,
             "breaking": getattr(st, "breaking", 0) > 0,
+            "media": _media(st),
         })
     print("  · Lebanon tab check: " + ", ".join(f"{k} {v}" for k, v in sorted(_LEB_WHY.items())))
     cov: dict[str, list[int]] = {}

@@ -64,6 +64,22 @@ def _title(text: str) -> str:
     return first
 
 
+_SIG = re.compile(r"^\s*(?:[\W_]*\s*)?(?:@\w+|https?://\S+|t\.me/\S+|(?:join|follow|subscribe)\b.*)\s*$", re.I)
+
+
+def _strip_sig(text: str) -> str:
+    """Drop channel signature lines ('@Channel', 'Join us: t.me/...', bare links) from a post."""
+    return "\n".join(ln for ln in text.splitlines() if not _SIG.match(ln)).strip()
+
+
+def _media(m) -> str:
+    if getattr(m, "video", None) or getattr(m, "gif", None) or getattr(m, "video_note", None):
+        return "video"
+    if getattr(m, "photo", None):
+        return "photo"
+    return ""
+
+
 def _link(entity, msg_id: int) -> str:
     if getattr(entity, "username", None):
         return f"https://t.me/{entity.username}/{msg_id}"
@@ -106,13 +122,16 @@ async def fetch(cfg: dict, lookback_hours: int) -> list[Item]:
             async for m in c.iter_messages(ent, limit=limit):
                 if m.date < since:
                     break
-                text = (m.message or "").strip()
+                text = _strip_sig((m.message or "").strip())
+                media = _media(m)
+                if len(re.sub(r"[^\w]+", "", text)) < 25 and not media:
+                    continue  # nothing to read and nothing to watch
                 if not text:
-                    continue  # media-only post
+                    continue  # media-only post with no caption at all
                 items.append(Item(
                     source=name, kind="telegram", title=_title(text), url=_link(ent, m.id),
                     published=m.date, summary=text[:500], body=text[:2500], lean="telegram", stance="",
-                    weight=weight, views=getattr(m, "views", None),
+                    weight=weight, views=getattr(m, "views", None), media=media,
                 ))
     finally:
         await c.disconnect()

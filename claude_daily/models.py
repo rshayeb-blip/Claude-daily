@@ -17,6 +17,7 @@ class Item:
     weight: float = 1.0
     views: int | None = None   # Telegram view count, when known
     body: str = ""             # fuller text (feed content or full Telegram post), for the cards
+    media: str = ""            # "video" or "photo" when the post/article carries them
 
 
 @dataclass

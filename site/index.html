@@ -70,6 +70,7 @@ background:var(--sheet);border-radius:22px 22px 0 0;display:flex;flex-direction:
 .angles a{color:var(--fg);text-decoration:none}
 .sfoot{display:flex;gap:10px;align-items:center;padding:12px 22px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);flex:none}
 .sfoot .sp{flex:1}
+.media{display:inline-block;margin:2px 0 14px;padding:9px 16px;border:1.5px solid var(--fg);border-radius:999px;color:var(--fg);text-decoration:none;font-weight:600;font-size:15px}
 .open{background:var(--fg);color:var(--bg);text-decoration:none;font-weight:600;font-size:15px;border-radius:999px;padding:10px 22px}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
 #toast.on{opacity:1}
@@ -280,13 +281,14 @@ function detail(s){
   const body = `
     <div class="kick"><span class="dot"></span>${esc(kicker(s))}<span class="t">${esc(when(s))}</span></div>
     <h3>${esc(s.title)}</h3>
-    ${top ? `<p class="hook${lit ? " lit" : ""}">${esc(top)}</p>` : `<p class="more">${esc((s.sources[0]?.name || "This outlet").replace(/ \(via Google News\)/, ""))} doesn't share a preview of this story. Tap Read article to open it.</p>`}
+    ${s.media ? `<a class="media" href="${esc(s.media.url)}" target="_blank" rel="noopener">${s.media.kind === "photo" ? "▣ See the photos" : "▶ Watch the video"}${s.media.where === "telegram" ? " on Telegram" : " in the article"}</a>` : ""}
+    ${top ? `<p class="hook${lit ? " lit" : ""}">${esc(top)}</p>` : s.media ? "" : `<p class="more">${esc((s.sources[0]?.name || "This outlet").replace(/ \(via Google News\)/, ""))} doesn't share a preview of this story. Tap Read article to open it.</p>`}
     ${hasPts ? `<div class="pts"><p class="lbl">Key points</p><ul>${b.key_points.map(k => `<li>${esc(k)}</li>`).join("")}</ul></div>` : ""}
     ${b && b.why_it_matters ? `<div class="why">${esc(b.why_it_matters)}</div>` : ""}
     ${rest ? `<div><p class="lbl">More</p><p class="more">${esc(rest)}</p></div>` : ""}
     ${s.angles?.length ? `<div><p class="lbl">How others cover it</p><ul class="angles">${s.angles.map(a => `<li><b>${esc(a.name.replace(/ \(via Google News\)/, ""))}</b><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a></li>`).join("")}</ul></div>` : ""}
     <p class="lbl" style="margin:0">${esc(srcLine(s))}</p>`;
-  const foot = thumbs(s) + `<span class="sp"></span>` + (s.url ? `<a class="open" href="${esc(s.url)}" target="_blank" rel="noopener">${lit ? "Read the book" : "Read article"}</a>` : "");
+  const foot = thumbs(s) + `<span class="sp"></span>` + (s.url ? `<a class="open" href="${esc(s.url)}" target="_blank" rel="noopener">${lit ? "Read the book" : s.media && s.media.where === "telegram" ? (s.media.kind === "photo" ? "See photos" : "Watch video") : s.media ? "Read & watch" : "Read article"}</a>` : "");
   return {body, foot};
 }
 function openSheet(s){

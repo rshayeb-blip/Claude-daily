@@ -135,6 +135,18 @@ sources:
   - {name: "ESPN", url: "https://news.google.com/rss/search?q=when:1d+site:espn.com&hl=en-US&gl=US&ceid=US:en", lean: sports, stance: sports, weight: 0.9, enabled: true}
   - {name: "BBC Sport", url: "https://feeds.bbci.co.uk/sport/rss.xml", lean: sports, stance: sports, weight: 1.0, enabled: true}
 
+  # ---------- AI (own tab; kept only when the headline is about AI, see cards._AI) ----------
+  - {name: "Forbes AI", url: "https://news.google.com/rss/search?q=when:2d+site:forbes.com+(AI+OR+%22artificial+intelligence%22+OR+OpenAI+OR+Anthropic+OR+Nvidia)&hl=en-US&gl=US&ceid=US:en", lean: business (AI coverage), stance: ai, weight: 1.0, lookback_hours: 48, enabled: true}
+  - {name: "AI companies & models", url: "https://news.google.com/rss/search?q=when:2d+(OpenAI+OR+Anthropic+OR+%22Google+DeepMind%22+OR+%22Meta+AI%22+OR+xAI+OR+%22Mistral+AI%22+OR+%22Scale+AI%22)+(model+OR+launch+OR+funding+OR+valuation+OR+deal)&hl=en-US&gl=US&ceid=US:en", lean: topic search, stance: ai, weight: 1.0, lookback_hours: 48, enabled: true}
+  - {name: "AI leaders", url: "https://news.google.com/rss/search?q=when:2d+(%22Sam+Altman%22+OR+%22Dario+Amodei%22+OR+%22Demis+Hassabis%22+OR+%22Alexandr+Wang%22+OR+%22Jensen+Huang%22+OR+%22Mustafa+Suleyman%22)&hl=en-US&gl=US&ceid=US:en", lean: topic search, stance: ai, weight: 1.0, lookback_hours: 48, enabled: true}
+  - {name: "AI policy & safety", url: "https://news.google.com/rss/search?q=when:2d+(%22AI+regulation%22+OR+%22AI+Act%22+OR+%22AI+safety%22+OR+%22AI+executive+order%22+OR+%22AI+bill%22+OR+superintelligence)&hl=en-US&gl=US&ceid=US:en", lean: topic search, stance: ai, weight: 1.0, lookback_hours: 48, enabled: true}
+  - {name: "AI in the Gulf", url: "https://news.google.com/rss/search?q=when:2d+(AI+OR+%22artificial+intelligence%22)+(UAE+OR+Dubai+OR+%22Abu+Dhabi%22+OR+Saudi+OR+G42)&hl=en-US&gl=US&ceid=US:en", lean: regional (AI), stance: ai, weight: 0.9, lookback_hours: 48, enabled: true}
+  - {name: "The Verge AI", url: "https://news.google.com/rss/search?q=when:2d+site:theverge.com+AI&hl=en-US&gl=US&ceid=US:en", lean: tech (AI), stance: ai, weight: 0.9, lookback_hours: 48, enabled: true}
+  - {name: "TechCrunch AI", url: "https://news.google.com/rss/search?q=when:2d+site:techcrunch.com+AI&hl=en-US&gl=US&ceid=US:en", lean: tech (AI), stance: ai, weight: 0.9, lookback_hours: 48, enabled: true}
+  - {name: "MIT Technology Review AI", url: "https://news.google.com/rss/search?q=when:2d+site:technologyreview.com+AI&hl=en-US&gl=US&ceid=US:en", lean: tech (AI, research), stance: ai, weight: 1.0, lookback_hours: 48, enabled: true}
+  - {name: "VentureBeat AI", url: "https://news.google.com/rss/search?q=when:2d+site:venturebeat.com+AI&hl=en-US&gl=US&ceid=US:en", lean: tech (AI), stance: ai, weight: 0.8, lookback_hours: 48, enabled: true}
+  - {name: "Reuters AI", url: "https://news.google.com/rss/search?q=when:2d+site:reuters.com+(AI+OR+%22artificial+intelligence%22)&hl=en-US&gl=US&ceid=US:en", lean: wire (AI), stance: ai, weight: 1.0, lookback_hours: 48, enabled: true}
+
   # ---------- Tech & science ----------
   - {name: "Futurism", url: "https://news.google.com/rss/search?q=when:2d+site:futurism.com&hl=en-US&gl=US&ceid=US:en", lean: tech/science, stance: tech, weight: 0.9, lookback_hours: 48, enabled: true}
   - {name: "Popular Science", url: "https://news.google.com/rss/search?q=when:2d+site:popsci.com&hl=en-US&gl=US&ceid=US:en", lean: tech/science, stance: tech, weight: 0.9, lookback_hours: 48, enabled: true}

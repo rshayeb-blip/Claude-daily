@@ -30,6 +30,17 @@ _FOOT = re.compile(r"\b(football|soccer|premier league|la liga|serie a|bundeslig
                    r"liverpool|arsenal|chelsea|tottenham|man(chester)? (united|city|utd)|newcastle|aston villa|barcelona|bar[cç]a|real madrid|"
                    r"atletico|atleti|bayern|juventus|inter milan|ac milan|psg|anfield|salah|lfc|transfer|striker|midfielder|goalkeeper|penalty|hat-?trick|ballon d.or|players? of the year|goals?|cup final|derby)\b", re.I)
 
+# AI tab: the headline has to be about AI. Upper-case terms are matched case-sensitively so "ai" inside names doesn't count.
+_AI_CS = re.compile(r"\b(AI|A\.I\.|AGI|LLMs?|GPT-?\d*\w*|xAI|GenAI)\b")
+_AI = re.compile(r"\b(artificial intelligence|generative|chatbots?|chatgpt|openai|anthropic|deepmind|machine learning|neural net\w*|"
+                 r"large language models?|superintelligen\w*|deepfakes?|copilot|grok|perplexity|mistral ai|scale ai|hugging ?face|"
+                 r"sam altman|altman|dario amodei|demis hassabis|alexandr wang|mustafa suleyman|jensen huang|nvidia|data cent(er|re)s?|"
+                 r"humanoid robots?|robotaxis?|self-driving|autonomous (cars?|vehicles?|agents?)|ai agents?)\b", re.I)
+
+
+def is_ai(title: str) -> bool:
+    return bool(_AI_CS.search(title) or _AI.search(title))
+
 
 from collections import Counter
 _LEB_WHY: Counter = Counter()
@@ -66,6 +77,12 @@ def _tags(st, srcs) -> list[str]:
         tags.add("sports")
         if not is_foot:
             tags.discard("football")  # a football outlet's non-football item
+    ai = is_ai(st.lead.title)
+    if "ai" in tags and not ai:
+        tags.discard("ai")  # an AI search hit that isn't really about AI: plain tech
+        tags.add("tech")
+    elif ai and not tags & {"literature", "magazine", "sports", "fitness"}:
+        tags.add("ai")
     return sorted(tags)
 
 

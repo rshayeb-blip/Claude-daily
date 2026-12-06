@@ -42,6 +42,21 @@ def is_ai(title: str) -> bool:
     return bool(_AI_CS.search(title) or _AI.search(title))
 
 
+_AI_CHANNEL = re.compile(r"\b(AI|GPT|ChatGPT|Gemini|OpenAI|Claude|LLM|Artificial Intelligence)\b", re.I)
+AI_CHANNEL_POSTS = [0]
+
+
+def _ai_by_source(st) -> bool:
+    """An AI outlet or AI Telegram channel whose post talks about AI in its opening lines,
+    even if the headline doesn't ("Bill Gates: we will see a huge number of cyberattacks...")."""
+    for it in st.items:
+        if it.stance == "ai" or (it.kind == "telegram" and _AI_CHANNEL.search(it.source)):
+            if is_ai((it.body or it.summary)[:500]):
+                AI_CHANNEL_POSTS[0] += 1
+                return True
+    return False
+
+
 from collections import Counter
 _LEB_WHY: Counter = Counter()
 
@@ -77,7 +92,7 @@ def _tags(st, srcs) -> list[str]:
         tags.add("sports")
         if not is_foot:
             tags.discard("football")  # a football outlet's non-football item
-    ai = is_ai(st.lead.title)
+    ai = is_ai(st.lead.title) or _ai_by_source(st)
     if "ai" in tags and not ai:
         tags.discard("ai")  # an AI search hit that isn't really about AI: plain tech
         tags.add("tech")
@@ -287,6 +302,7 @@ def feed(stories: list[Story], top: int, briefs: dict | None = None) -> dict:
             "breaking": getattr(st, "breaking", 0) > 0,
             "media": _media(st),
         })
+    print(f"  · AI tab: {sum('ai' in o['tags'] for o in out)} stories ({AI_CHANNEL_POSTS[0]} via AI channels/outlets)")
     print("  · Lebanon tab check: " + ", ".join(f"{k} {v}" for k, v in sorted(_LEB_WHY.items())))
     cov: dict[str, list[int]] = {}
     for o in out:

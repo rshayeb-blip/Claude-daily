@@ -60,5 +60,6 @@ breaking:
                '(plunges?|plummets?|crash(es)?|tumbles?|soars?)\W+(\w+\W+){0,4}(bitcoin|stocks?|markets?|oil|gold|silver|crypto)']
   novelty: ['first (attack|time|ever|strike|hit)', 'for the first time', 'unprecedented', 'historic']
   marker:  ['^\W*(breaking|urgent|just in|flash)\b', '\U0001F6A8', '\u26A1']
+  probe: ['kingdom (tower|cent(er|re))', 'برج المملكة', 'riyadh', 'الرياض', 'jeddah tower']
 # Two stories are merged when their titles overlap this much (0-1)
 dedupe_threshold: 0.55

@@ -110,3 +110,13 @@ def mark_breaking(stories: list[Story], bcfg: dict, now: datetime | None = None)
             st.breaking = 1
             if age <= push_h and (n >= push_n or is_new or (flagged and n >= 2)):
                 st.breaking = 2
+
+
+def probe(items: list[Item], stories: list[Story], terms: list[str]) -> None:
+    """Counts only (logs are public): how many items/stories mention a probe term, and how many are Breaking."""
+    for t in terms or []:
+        rx = re.compile(t, re.I)
+        its = [i for i in items if rx.search(i.title + " " + i.summary)]
+        sts = [s for s in stories if any(rx.search(i.title + " " + i.summary) for i in s.items)]
+        tg = sum(1 for i in its if i.kind == "telegram")
+        print(f"  · Probe {t!r}: {len(its)} items ({tg} Telegram), {len(sts)} stories, {sum(s.breaking > 0 for s in sts)} breaking")

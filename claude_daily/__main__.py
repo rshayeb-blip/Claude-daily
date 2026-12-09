@@ -49,6 +49,7 @@ def build(send: bool = True, use_telegram: bool = True, open_page: bool = False)
     stories = rank.score(rank.cluster(items, float(cfg.get("dedupe_threshold", 0.55))), cfg.get("ranking", {}))
     rank.mark_breaking(stories, cfg.get("breaking", {}))
     print(f"{len(items)} items -> {len(stories)} stories ({sum(s.breaking > 0 for s in stories)} breaking)")
+    rank.probe(items, stories, cfg.get("breaking", {}).get("probe", []))
 
     config.OUTPUT_DIR.mkdir(exist_ok=True)
     page = config.OUTPUT_DIR / "index.html"

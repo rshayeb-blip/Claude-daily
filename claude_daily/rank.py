@@ -84,16 +84,68 @@ def _rx(pats) -> re.Pattern | None:
     return re.compile("|".join(f"(?:{p})" for p in pats), re.I) if pats else None
 
 
+def _event_rx(bcfg: dict) -> re.Pattern | None:
+    return _rx([r"\b(?:" + p + r")\b" for ps in (bcfg.get("events") or {}).values() for p in ps])
+
+
+_GENERIC = set("""missile missiles ballistic drone drones strike strikes struck attack attacks attacked hit hits
+explosion explosions blast intercepted interception rocket rockets air airstrike airstrikes reported reports
+video footage moment shows sources local media according breaking urgent just killed injured""".split())
+
+
+def merge_events(stories: list[Story], bcfg: dict, rcfg: dict, now: datetime | None = None) -> list[Story]:
+    """Fast-moving events get worded differently by every Telegram channel, so they land in many small
+    stories that each look single-source. Merge recent event stories that share 2+ specific words
+    (e.g. "kingdom tower") so the corroboration count is real."""
+    now = now or datetime.now(timezone.utc)
+    events = _event_rx(bcfg)
+    if not events:
+        return stories
+    tab_h = float(bcfg.get("tab_hours", 8))
+    cand = [st for st in stories if (now - st.latest).total_seconds() / 3600 <= tab_h
+            and events.search(" ".join(i.title + " " + i.summary[:300] for i in st.items))]
+    toks = {id(st): set().union(*(tokens(i.title) for i in st.items)) - _GENERIC for st in cand}
+    parent = {id(st): id(st) for st in cand}
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+    for a in range(len(cand)):
+        for b in range(a + 1, len(cand)):
+            ta, tb = toks[id(cand[a])], toks[id(cand[b])]
+            shared = ta & tb
+            if len(shared) >= 2 and len(shared) / max(1, min(len(ta), len(tb))) >= 0.4:
+                parent[find(id(cand[b]))] = find(id(cand[a]))
+    groups: dict[int, list[Story]] = {}
+    for st in cand:
+        groups.setdefault(find(id(st)), []).append(st)
+    drop = set()
+    for g in groups.values():
+        if len(g) > 1:
+            g.sort(key=lambda s: -s.score)
+            for other in g[1:]:
+                g[0].items.extend(other.items)
+                drop.add(id(other))
+    if drop:
+        print(f"  · Breaking: merged {len(drop)} reworded reports of the same events")
+        stories = score([s for s in stories if id(s) not in drop], rcfg, now)
+    return stories
+
+
 def mark_breaking(stories: list[Story], bcfg: dict, now: datetime | None = None) -> None:
     """Set st.breaking: 0 = normal, 1 = Breaking tab, 2 = also worth a phone alert."""
     now = now or datetime.now(timezone.utc)
-    events = _rx([r"\b(?:" + p + r")\b" for ps in (bcfg.get("events") or {}).values() for p in ps])
+    events = _event_rx(bcfg)
+    places = _rx([r"\b(?:" + p + r")\b" for p in bcfg.get("watch_places", [])])
     novelty = _rx([r"\b(?:" + p + r")\b" for p in bcfg.get("novelty", [])])
     marker = _rx(bcfg.get("marker", []))
     if not events:
         return
     tab_h, push_h = float(bcfg.get("tab_hours", 8)), float(bcfg.get("push_hours", 3))
     tab_n, push_n = int(bcfg.get("tab_sources", 3)), int(bcfg.get("push_sources", 5))
+    tg_n = int(bcfg.get("tab_telegram_channels", 2))
     for st in stories:
         st.breaking = 0
         age = (now - st.latest).total_seconds() / 3600
@@ -106,9 +158,11 @@ def mark_breaking(stories: list[Story], bcfg: dict, now: datetime | None = None)
         n = len(st.sources)
         is_new = bool(novelty and novelty.search(text))
         flagged = bool(marker and any(marker.search(h) or marker.search(i.summary[:40]) for h, i in zip(heads, st.items)))
-        if n >= tab_n or is_new or flagged:
+        n_tg = len({i.source for i in st.items if i.kind == "telegram"})
+        near = bool(places and places.search(text))  # an attack near home surfaces even from one raw report
+        if n >= tab_n or n_tg >= tg_n or is_new or flagged or near:
             st.breaking = 1
-            if age <= push_h and (n >= push_n or is_new or (flagged and n >= 2)):
+            if age <= push_h and (n >= push_n or is_new or ((flagged or near) and n >= 2)):
                 st.breaking = 2
 
 

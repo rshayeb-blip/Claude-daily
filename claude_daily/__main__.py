@@ -47,6 +47,7 @@ def build(send: bool = True, use_telegram: bool = True, open_page: bool = False)
     items = [i for i in items if not cards.is_junk_page(i)]
     print(f"  · Data/index pages dropped: {before - len(items)}")
     stories = rank.score(rank.cluster(items, float(cfg.get("dedupe_threshold", 0.55))), cfg.get("ranking", {}))
+    stories = rank.merge_events(stories, cfg.get("breaking", {}), cfg.get("ranking", {}))
     rank.mark_breaking(stories, cfg.get("breaking", {}))
     print(f"{len(items)} items -> {len(stories)} stories ({sum(s.breaking > 0 for s in stories)} breaking)")
     rank.probe(items, stories, cfg.get("breaking", {}).get("probe", []))

@@ -59,6 +59,7 @@ breaking:
     death:    ['dies', 'died', 'has died', 'dead at \d+', 'dead aged', 'passes away', 'passed away', 'death of']
     attack:   ['missiles?', 'ballistic', 'rockets?', 'drones? (hit|hits|struck|strikes?|attacks?|crash(ed|es)? into)', 'drone attacks?', 'intercept(ed|ion|s)?', 'shelling', 'sirens?',
                '\w*صاروخ\w*', '\w*صواريخ', '\w*باليستي\w*', '\w*مسيّ?رة', '\w*مسيّ?رات', '\w*انفجار\w*', '\w*غارة', '\w*غارات', '\w*استهداف', '\w*اعتراض',
+               '(was|were|been|got) (struck|hit|targeted)', '(struck|hit|targeted) by', 'smoke (rising|billowing|seen)', 'thick smoke', 'plumes? of smoke',
                'drone strikes?', 'air ?strikes?', 'explosions?', 'blast', 'bombing', 'terror attack', 'mass shooting', 'gunman', 'hostages?']
     disaster: ['earthquake', 'tsunami', 'hurricane', 'cyclone', 'plane crash', 'derail(ed|s)?', 'wildfires?']
     politics: ['coup', 'assassinat\w*', 'resigns', 'impeach\w*', 'declares? war', 'martial law', 'state of emergency']
@@ -66,6 +67,6 @@ breaking:
                '(plunges?|plummets?|crash(es)?|tumbles?|soars?)\W+(\w+\W+){0,4}(bitcoin|stocks?|markets?|oil|gold|silver|crypto)']
   novelty: ['first (attack|time|ever|strike|hit)', 'for the first time', 'unprecedented', 'historic']
   marker:  ['^\W*(breaking|urgent|just in|flash)\b', '\U0001F6A8', '\u26A1']
-  probe: ['kingdom (tower|cent(er|re))', 'برج المملكة', 'riyadh', 'الرياض', 'jeddah tower']
+  probe: []   # regexes: logs counts only (never headlines) for debugging a missed story
 # Two stories are merged when their titles overlap this much (0-1)
 dedupe_threshold: 0.55

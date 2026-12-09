@@ -174,3 +174,8 @@ def probe(items: list[Item], stories: list[Story], terms: list[str]) -> None:
         sts = [s for s in stories if any(rx.search(i.title + " " + i.summary) for i in s.items)]
         tg = sum(1 for i in its if i.kind == "telegram")
         print(f"  · Probe {t!r}: {len(its)} items ({tg} Telegram), {len(sts)} stories, {sum(s.breaking > 0 for s in sts)} breaking")
+        now = datetime.now(timezone.utc)
+        for s in sts[:15]:
+            txt = " ".join(i.title + " " + i.summary[:300] for i in s.items)
+            words = sorted(w for w in ("attack", "attacked", "targeted", "hit", "struck", "drone", "missile", "explosion", "fire", "smoke", "intercept") if w in txt.lower())
+            print(f"      age {(now - s.latest).total_seconds() / 3600:.1f}h, {len(s.sources)} src, br {s.breaking}, words {words}")

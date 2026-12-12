@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f1e8d8">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Claude Daily</title>
+<style>
+:root{color-scheme:light;--bg:#f1e8d8;--sheet:#f8f1e4;--fg:#2e261d;--fg2:#54483a;--muted:#8b7c69;--line:#dfd2bc;--pill:#e8dcc6;--accent:#a0522d;
+--sel:#e8dcc6;--panel:#f8f1e4;--box:#efe4d0;--lean1:#2f8f6b;--lean2:#4a74b8;--lean3:#c08a2e;--lean4:#3b93c4}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--fg);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:5;background:var(--bg)}
+.top{display:flex;align-items:baseline;gap:10px;padding:18px 20px 4px}
+.top h1{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.upd{color:var(--muted);font-size:13px;flex:1}
+#reload.spin{animation:spin .8s linear infinite;color:var(--accent)}@keyframes spin{to{transform:rotate(360deg)}}
+#bell{margin-left:auto;display:flex;align-self:center}#bell.on{color:var(--accent)}
+.alertbox textarea{width:100%;height:110px;font:12px/1.4 ui-monospace,monospace;background:var(--box);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px;margin:12px 0;word-break:break-all}
+.alertbox .go{border:0;border-radius:999px;background:var(--accent);color:#fff;font-weight:600;padding:11px 22px;font-size:15px}
+.alertbox ol{padding-left:20px;line-height:1.6}
+.top button{border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;padding:2px 4px}
+nav{display:flex;gap:22px;padding:8px 20px 0;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:none;border:0;background:none;color:var(--muted);font:inherit;font-size:15px;padding:6px 0 10px;cursor:pointer;box-shadow:none}
+nav button[aria-pressed=true]{color:var(--fg);font-weight:600;box-shadow:inset 0 -2px 0 var(--accent)}
+main{padding:0 20px 40px;max-width:1100px;margin:0 auto}
+.row{padding:18px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:7px}
+.kick{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.kick .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.kick .t{margin-left:auto;color:var(--muted);font-weight:500;letter-spacing:0;text-transform:none}
+.row h2{font-size:20px;line-height:1.3;font-weight:500;letter-spacing:-.01em;cursor:pointer;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.row h2:active{opacity:.7}
+.row.read h2{color:var(--muted)}
+.row .dek{color:var(--fg2);font-size:15.5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.row .dek.lit{font-family:'Bitstream Charter',Charter,Georgia,serif;font-size:16px}
+.meta{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);margin-top:2px}
+.meta .src{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lean{display:flex;flex:none;width:64px;height:5px;border-radius:3px;overflow:hidden;background:var(--line)}
+.lean i{display:block;height:100%}
+.thumb{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--fg2);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.thumb svg{width:17px;height:17px}
+.thumb[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.thumb.down[aria-pressed=true]{background:#c0392b;border-color:#c0392b;color:#fff}
+.empty{color:var(--muted);text-align:center;padding:60px 0}
+/* pop-up summary */
+#scrim{position:fixed;inset:0;background:rgba(46,38,29,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+#scrim.on{opacity:1;pointer-events:auto}
+#sheet{position:fixed;left:50%;bottom:0;width:min(720px,100%);max-height:86vh;transform:translate(-50%,105%);transition:transform .25s ease;z-index:21;
+background:var(--sheet);border-radius:22px 22px 0 0;display:flex;flex-direction:column;box-shadow:0 -10px 40px rgba(46,38,29,.25)}
+#sheet.on{transform:translate(-50%,0)}
+#sheet .grab{width:44px;height:5px;border-radius:3px;background:#c9b99f;margin:10px auto 4px;flex:none}
+#sheet .body{overflow:auto;padding:10px 22px 22px;display:flex;flex-direction:column;gap:14px}
+#sheet h3{font-size:22px;line-height:1.28;letter-spacing:-.01em;font-weight:550}
+#sheet .hook{font-size:17.5px;line-height:1.55;color:var(--fg)}
+#sheet .hook.lit{text-align:justify;hyphens:auto;font-family:'Bitstream Charter',Charter,Georgia,serif;font-size:18.5px;line-height:1.75;white-space:pre-line}
+.lbl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+#sheet ul{padding-left:20px;display:flex;flex-direction:column;gap:5px;color:var(--fg2)}
+#sheet li::marker{color:var(--accent)}
+.why{border-left:3px solid var(--accent);padding:2px 0 2px 12px;color:var(--fg2)}
+.more{color:var(--fg2);white-space:pre-line;font-size:15.5px}
+.angles{list-style:none;padding:0!important}
+.angles li{padding:6px 0;border-top:1px solid var(--line)}
+.angles b{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.angles a{color:var(--fg);text-decoration:none}
+.sfoot{display:flex;gap:10px;align-items:center;padding:12px 22px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);flex:none}
+.sfoot .sp{flex:1}
+.media{display:inline-block;margin:2px 0 14px;padding:9px 16px;border:1.5px solid var(--fg);border-radius:999px;color:var(--fg);text-decoration:none;font-weight:600;font-size:15px}
+.open{background:var(--fg);color:var(--bg);text-decoration:none;font-weight:600;font-size:15px;border-radius:999px;padding:10px 22px}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
+#toast.on{opacity:1}
+#lock{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;z-index:40}
+#lock[hidden]{display:none}
+#lock form{width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px;text-align:center}
+#lock img{width:72px;height:72px;border-radius:18px;margin:0 auto}
+#lock input{font:inherit;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--pill);color:var(--fg)}
+#lock button{font:inherit;font-weight:600;padding:12px;border:0;border-radius:12px;background:var(--accent);color:#fff}
+#lock p{color:var(--muted);font-size:14px}#lock .err{color:#b3261e}
+/* open Fold / wide screens: headlines on both sides, the chosen story in the middle */
+.wide{display:grid;grid-template-columns:minmax(0,27%) minmax(0,1fr) minmax(0,27%);margin:0 -28px;height:calc(100dvh - var(--hdr,100px))}
+.wide .side{padding:0 18px;min-width:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+main:has(.wide){padding-bottom:0}
+.wide .colhd{position:sticky;top:0;z-index:1;background:var(--bg);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:12px 0 8px;border-bottom:1px solid var(--line)}
+.wide .side:first-child{border-right:1px solid var(--line)}.wide .side:last-child{border-left:1px solid var(--line)}
+.wide .row{padding:14px 0;gap:5px;cursor:pointer}
+.wide .row h2{font-size:15.5px;line-height:1.32;-webkit-line-clamp:4;font-weight:500}
+.wide .row .dek,.wide .row .thumb,.wide .row .lean{display:none}
+.wide .row .meta{font-size:12px}
+.wide .row.sel{background:var(--sel);margin:0 -18px;padding:14px 18px 14px 15px;border-left:3px solid var(--accent)}
+#reader{height:100%;overflow:auto;overscroll-behavior:contain;background:var(--panel);
+  padding:26px 30px 30px;display:flex;flex-direction:column;gap:16px}
+#reader h3{font-size:24px;line-height:1.25;letter-spacing:-.01em;font-weight:550}
+#reader .hook{font-family:'Bitstream Charter',Charter,'Iowan Old Style',Georgia,serif;font-size:15.5px;line-height:1.6;color:var(--fg);
+  border-left:3px solid var(--accent);padding-left:16px}
+#reader .hook.lit{font-style:normal;white-space:pre-line;text-align:justify;hyphens:auto;-webkit-hyphens:auto;border:0;padding:0}
+#reader .pts{background:var(--box);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+#reader ul{padding-left:20px;display:flex;flex-direction:column;gap:6px;color:var(--fg2);font-size:14px}
+#reader li::marker{color:var(--accent)}
+#reader .rfoot{display:flex;gap:10px;align-items:center;padding-top:6px}
+#reader .rfoot .sp{flex:1}
+@media (min-width:700px){main{padding:0 28px 40px}.top,nav{padding-left:28px;padding-right:28px}.row h2{font-size:21px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>Claude Daily</h1><span class="upd" id="upd"></span><button id="bell" aria-label="Breaking news alerts"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></button><button id="reload" aria-label="Refresh">↻</button></div>
+  <nav id="filters">
+    <button data-f="all" aria-pressed="true">For you</button>
+    <button data-f="breaking">Breaking</button>
+    <button data-f="lebanon">Lebanon</button>
+    <button data-f="ai">AI</button>
+    <button data-f="magazine">Magazines</button>
+    <button data-f="fitness">Health</button>
+    <button data-f="industry">Business</button>
+    <button data-f="finance">Finance</button>
+    <button data-f="football">Football</button>
+    <button data-f="sports">Sports</button>
+    <button data-f="literature">Reading</button>
+  </nav>
+</header>
+<main id="list"></main>
+<div id="scrim"></div>
+<section id="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div class="body" id="sbody"></div><div class="sfoot" id="sfoot"></div></section>
+<div id="toast"></div>
+<div id="lock" hidden>
+  <form id="lockform">
+    <img src="icon-192.png" alt="">
+    <h2>Claude Daily</h2>
+    <p>Enter your feed password. You only need to do this once on this phone.</p>
+    <input id="pw" type="password" autocomplete="current-password" placeholder="Password" required>
+    <button>Open</button>
+    <p class="err" id="err"></p>
+  </form>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+let stories = [], filter = "all";
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}, del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+async function decrypt(enc, pw){
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt:b64(enc.salt), iterations:enc.iter, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(enc.iv)}, key, b64(enc.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+function ago(iso){
+  const m = Math.round((Date.now() - new Date(iso)) / 60000);
+  if (m < 60) return m <= 1 ? "just now" : m + " min ago";
+  const h = Math.round(m / 60); return h < 24 ? h + " h ago" : Math.round(h / 24) + " d ago";
+}
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// ---- your taste: thumbs up/down re-rank the cards on this phone ----
+let prefs = {kw:{}, src:{}, votes:{}};
+try { prefs = Object.assign(prefs, JSON.parse(store.get("prefs") || "{}")); } catch(e) {}
+const savePrefs = () => store.set("prefs", JSON.stringify(prefs));
+const sid = s => s.url || s.title;
+function taste(s){
+  let t = 0;
+  for (const k of s.kw) t += (prefs.kw[k] || 0);
+  for (const x of s.sources) t += 2 * (prefs.src[x.name] || 0);
+  return Math.max(-3, Math.min(3, t / 6));
+}
+function vote(s, dir){
+  const prev = prefs.votes[sid(s)] || 0, d = (prev === dir ? 0 : dir) - prev;  // tap again to undo
+  for (const k of s.kw) prefs.kw[k] = (prefs.kw[k] || 0) + d;
+  for (const x of s.sources) prefs.src[x.name] = (prefs.src[x.name] || 0) + d;
+  if (prev === dir) delete prefs.votes[sid(s)]; else prefs.votes[sid(s)] = dir;
+  savePrefs();
+  toast(prev === dir ? "Removed" : dir > 0 ? "👍 More like this" : "👎 Less like this. Hidden");
+}
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 2600); }
+
+const WORLD = ["critical","factual","other","telegram"];
+const SECTION = {lebanon:"Lebanon", football:"Football", ai:"AI", magazine:"Magazines", literature:"Reading", fitness:"Health", industry:"Business", finance:"Finance", sports:"Sports", tech:"Tech & science", life:"Life"};
+const ICON = {
+  up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10v11M15 5l-1 5h5.5a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 18.3 21H7V10l4-7a2 2 0 0 1 4 2z"/></svg>',
+  down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 14V3M9 19l1-5H4.5a2 2 0 0 1-2-2.3l1.2-7A2 2 0 0 1 5.7 3H17v11l-4 7a2 2 0 0 1-4-2z"/></svg>'};
+const inWorld = s => s.tags.some(t => WORLD.includes(t));
+function kicker(s){ return (s.breaking ? "Breaking · " : "") + kicker0(s) + (s.radar ? " · Under the radar" : ""); }
+function kicker0(s){
+  const sec = Object.keys(SECTION).find(k => s.tags.includes(k));
+  if (sec === "literature") return (s.sources[0]?.name || "").split(" · ")[0];  // just the author
+  if (sec === "magazine") return SECTION[sec] + " · " + (s.sources[0]?.name || "").split(" · ")[0];
+  return sec ? SECTION[sec] : "World";
+}
+function when(s){ return s.tags.includes("literature") ? "Today" : s.tags.includes("magazine") ? new Date(s.time).toLocaleDateString(undefined,{month:"short",day:"numeric"}) : ago(s.time); }
+function srcLine(s){
+  const n = s.sources.map(x => x.name.replace(/ \(via Google News\)/, ""));
+  if (s.tags.includes("magazine") || s.tags.includes("literature")) return s.sources[0]?.name || "";
+  return n.length <= 3 ? n.join(", ") : n.slice(0,3).join(", ") + " and " + (n.length - 3) + " more";
+}
+function leanBar(s){
+  if (!inWorld(s)) return "";
+  const c = {critical:0, factual:0, other:0, telegram:0}; s.sources.forEach(x => { if (x.cls in c) c[x.cls]++; });
+  const tot = Object.values(c).reduce((a,b) => a+b, 0) || 1, col = {critical:"--lean1", factual:"--lean2", other:"--lean3", telegram:"--lean4"};
+  return `<span class="lean" title="Viewpoint mix: green your lean, blue wire, amber other view, light blue Telegram">${Object.entries(c).filter(e => e[1]).map(([k,v]) => `<i style="width:${100*v/tot}%;background:var(${col[k]})"></i>`).join("")}</span>`;
+}
+const hook = s => s.dek || (s.brief && s.brief.summary) || "";
+function thumbs(s){
+  const v = prefs.votes[sid(s)] || 0;
+  return `<button class="thumb down" data-v="-1" aria-pressed="${v < 0}" aria-label="Less like this">${ICON.down}</button><button class="thumb" data-v="1" aria-pressed="${v > 0}" aria-label="More like this">${ICON.up}</button>`;
+}
+function rowHTML(s, i){
+  return `<article class="row${readAt(s) ? " read" : ""}" data-i="${i}">
+    <div class="kick"><span class="dot"></span>${esc(kicker(s))}<span class="t">${esc(when(s))}</span></div>
+    <h2 data-open>${esc(s.title)}</h2>
+    ${hook(s) ? `<p class="dek${s.tags.includes("literature") ? " lit" : ""}" data-open>${esc(hook(s))}</p>` : ""}
+    <div class="meta">${leanBar(s)}<span class="src">${esc(srcLine(s))}</span>${thumbs(s)}</div></article>`;
+}
+
+let shown = [];
+const normT = t => (t || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+let reads = {}; try { reads = JSON.parse(localStorage.getItem("reads") || "{}"); } catch(e) {}
+const readAt = s => reads[normT(s.title)] || 0;
+function markRead(s){
+  if (readAt(s)) return;
+  reads[normT(s.title)] = Date.now();
+  const cut = Date.now() - 3 * 86400e3; for (const k in reads) if (reads[k] < cut) delete reads[k];
+  try { localStorage.setItem("reads", JSON.stringify(reads)); } catch(e) {}
+}
+// For you: a mix of every section, taking turns (news gets two turns per round)
+function mixAll(list){
+  const secOf = s => Object.keys(SECTION).find(k => s.tags.includes(k)) || "world";
+  const groups = {}; list.forEach(s => (groups[secOf(s)] ||= []).push(s));
+  const order = ["world", "lebanon", "ai", "finance", "industry", "world", "fitness", "football", "tech", "magazine", "world", "sports", "life", "literature"];
+  const out = [];
+  while (out.length < list.length) {
+    let added = false;
+    for (const k of order) { const g = groups[k]; if (g && g.length) { out.push(g.shift()); added = true; } }
+    if (!added) { for (const k in groups) out.push(...groups[k]); break; }
+  }
+  return out;
+}
+function render(){
+  shown = stories
+    .filter(s => filter === "all" || (filter === "breaking" ? s.breaking : filter === "world" ? inWorld(s) : filter === "sports" ? s.tags.includes("sports") && !s.tags.includes("football") : s.tags.includes(filter)))
+    .filter(s => (prefs.votes[sid(s)] || 0) >= 0)
+    .map(s => [s, (s.score || 0.01) * Math.exp(taste(s))])
+    .map(([s, v]) => [s, readAt(s) && Date.now() - readAt(s) > 3600e3 ? v * 0.05 : v])  // stories you already opened sink on later refreshes
+    .sort((a, b) => b[1] - a[1]).map(x => x[0])
+    .filter((s, i, arr) => arr.findIndex(o => normT(o.title) === normT(s.title)) === i);  // never show the same headline twice
+  if (filter === "all") shown = mixAll(shown);
+  if (!shown.length) { $("#list").innerHTML = `<p class="empty">${filter === "breaking" ? "No breaking news right now. Big sudden events show up here, and the bell can alert your phone." : "Nothing here right now."}</p>`; return; }
+  if (wideMQ.matches) {
+    // Two different scrollers: on For you, news on the left and every other section on the right;
+    // on a section tab, its top stories on the left and the newest on the right (no story in both).
+    let L, R, lh, rh;
+    if (filter === "all") {
+      const isNews = s => !Object.keys(SECTION).some(k => s.tags.includes(k));
+      L = shown.filter(isNews); R = shown.filter(s => !isNews(s)); lh = "News"; rh = "From your sections";
+    } else {
+      const half = Math.ceil(shown.length / 2);
+      L = shown.slice(0, half);
+      R = shown.slice(half).sort((a, b) => new Date(b.time) - new Date(a.time));
+      lh = "Top stories"; rh = "More, newest first";
+    }
+    const rowsOf = xs => xs.map(s => rowHTML(s, shown.indexOf(s))).join("");
+    $("#list").innerHTML = `<div class="wide"><div class="side"><p class="colhd">${lh}</p>${rowsOf(L)}</div><article id="reader"></article><div class="side"><p class="colhd">${rh}</p>${rowsOf(R)}</div></div>`;
+    document.documentElement.style.setProperty("--hdr", document.querySelector("header").offsetHeight + "px");
+    showReader(shown.includes(sel) ? sel : shown[0], true);
+  } else {
+    $("#list").innerHTML = shown.map(rowHTML).join("");
+  }
+}
+
+// ---- pop-up summary ----
+let current = null;
+function detail(s){
+  const b = s.brief && s.brief.summary ? s.brief : null, lit = s.tags.includes("literature");
+  const top = lit ? s.body : (b ? b.summary : (s.dek || s.body));
+  const hasPts = b && b.key_points && b.key_points.length;
+  const rest = lit || hasPts ? "" : (s.body && s.body !== top && !s.body.startsWith(top) ? s.body : (s.body && s.body.length > (top || "").length + 40 ? s.body.slice((top || "").length).trim() : ""));
+  const body = `
+    <div class="kick"><span class="dot"></span>${esc(kicker(s))}<span class="t">${esc(when(s))}</span></div>
+    <h3>${esc(s.title)}</h3>
+    ${s.media ? `<a class="media" href="${esc(s.media.url)}" target="_blank" rel="noopener">${s.media.kind === "photo" ? "▣ See the photos" : "▶ Watch the video"}${s.media.where === "telegram" ? " on Telegram" : " in the article"}</a>` : ""}
+    ${top ? `<p class="hook${lit ? " lit" : ""}">${esc(top)}</p>` : s.media ? "" : `<p class="more">${esc((s.sources[0]?.name || "This outlet").replace(/ \(via Google News\)/, ""))} doesn't share a preview of this story. Tap Read article to open it.</p>`}
+    ${hasPts ? `<div class="pts"><p class="lbl">Key points</p><ul>${b.key_points.map(k => `<li>${esc(k)}</li>`).join("")}</ul></div>` : ""}
+    ${b && b.why_it_matters ? `<div class="why">${esc(b.why_it_matters)}</div>` : ""}
+    ${rest ? `<div><p class="lbl">More</p><p class="more">${esc(rest)}</p></div>` : ""}
+    ${s.angles?.length ? `<div><p class="lbl">How others cover it</p><ul class="angles">${s.angles.map(a => `<li><b>${esc(a.name.replace(/ \(via Google News\)/, ""))}</b><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a></li>`).join("")}</ul></div>` : ""}
+    <p class="lbl" style="margin:0">${esc(srcLine(s))}</p>`;
+  const foot = thumbs(s) + `<span class="sp"></span>` + (s.url ? `<a class="open" href="${esc(s.url)}" target="_blank" rel="noopener">${lit ? "Read the book" : s.media && s.media.where === "telegram" ? (s.media.kind === "photo" ? "See photos" : "Watch video") : s.media ? "Read & watch" : "Read article"}</a>` : "");
+  return {body, foot};
+}
+function openSheet(s){
+  current = s; markRead(s);
+  const d = detail(s);
+  $("#sbody").innerHTML = d.body; $("#sfoot").innerHTML = d.foot;
+  $("#sbody").scrollTop = 0;
+  $("#scrim").classList.add("on"); $("#sheet").classList.add("on");
+  history.pushState({sheet:1}, "");
+}
+// ---- open Fold: centre reader ----
+const wideMQ = matchMedia("(min-width: 760px)");
+let sel = null;
+function showReader(s, auto){
+  sel = s; if (!s) return;
+  if (!auto) markRead(s);  // the story shown by default isn't counted as read
+  const d = detail(s);
+  $("#reader").innerHTML = d.body + `<div class="rfoot">${d.foot.replace('<span class="sp"></span>', "").replace(/(<a class="open")/, '<span class="sp"></span>$1')}</div>`;
+  $("#reader").scrollTop = 0;
+  document.querySelectorAll(".wide .row").forEach(r => r.classList.toggle("sel", shown[+r.dataset.i] === s));
+}
+wideMQ.addEventListener("change", () => { closeSheet(); render(); });
+function closeSheet(fromPop){
+  if (!$("#sheet").classList.contains("on")) return;
+  $("#scrim").classList.remove("on"); $("#sheet").classList.remove("on"); current = null;
+  if (!fromPop && history.state && history.state.sheet) history.back();
+}
+$("#scrim").onclick = () => closeSheet();
+window.addEventListener("popstate", () => closeSheet(true));          // Android back button closes it
+// swipe the sheet down to close
+let y0 = null;
+$("#sheet").addEventListener("touchstart", e => { y0 = $("#sbody").scrollTop <= 0 ? e.touches[0].clientY : null; }, {passive:true});
+$("#sheet").addEventListener("touchend", e => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 80) closeSheet(); y0 = null; }, {passive:true});
+
+function onThumb(btn, s){
+  const dir = +btn.dataset.v; vote(s, dir);
+  const v = prefs.votes[sid(s)] || 0;
+  document.querySelectorAll(".thumb").forEach(b => { const row = b.closest(".row"); const st = row ? shown[+row.dataset.i] : (b.closest("#reader") ? sel : current); if (st === s) b.setAttribute("aria-pressed", v === +b.dataset.v); });
+  if (dir < 0 && v === -1) { closeSheet(); render(); }
+}
+$("#list").addEventListener("click", e => {
+  if (e.target.closest("#reader")) { const t = e.target.closest(".thumb"); if (t && sel) onThumb(t, sel); return; }
+  const row = e.target.closest(".row"); if (!row) return;
+  const s = shown[+row.dataset.i], btn = e.target.closest(".thumb");
+  if (btn) return onThumb(btn, s);
+  if (wideMQ.matches) return showReader(s);
+  if (e.target.closest("[data-open]")) openSheet(s);
+});
+$("#sfoot").addEventListener("click", e => { const btn = e.target.closest(".thumb"); if (btn && current) onThumb(btn, current); });
+
+$("#filters").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  filter = b.dataset.f; document.querySelectorAll("#filters button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  store.set("tab", filter); render(); window.scrollTo(0, 0);
+};
+$("#reload").onclick = async () => {
+  const b = $("#reload"); if (b.classList.contains("spin")) return;
+  b.classList.add("spin");
+  const before = new Set(stories.map(x => normT(x.title))), was = $("#upd").textContent;
+  await load();
+  b.classList.remove("spin");
+  const fresh = stories.filter(x => !before.has(normT(x.title))).length;
+  toast(fresh ? `${fresh} new ${fresh === 1 ? "story" : "stories"}` : `Up to date. ${$("#upd").textContent || was}. New stories arrive every hour.`);
+};
+
+// ---- breaking-news alerts (Web Push) ----
+const VAPID = "BLCLeLUHQ9kDesLRhN7tl_7XouoEjD4V-kM3T4_9q82iN47PJqO5rwHQ-MVnQqegw4z0rumDhDHaLcvNh0Pdx90";
+function infoSheet(html){
+  current = null;
+  $("#sbody").innerHTML = `<div class="alertbox">${html}</div>`; $("#sfoot").innerHTML = "";
+  $("#scrim").classList.add("on"); $("#sheet").classList.add("on"); history.pushState({sheet:1}, "");
+}
+async function alertState(){
+  try { const r = await navigator.serviceWorker.ready; const sub = await r.pushManager.getSubscription(); $("#bell").classList.toggle("on", !!sub && Notification.permission === "granted"); return sub; } catch(e){ return null; }
+}
+$("#bell").onclick = async () => {
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+    return infoSheet(`<h3>Breaking news alerts</h3><p>This browser can't show alerts for web pages. Open the app from its Home screen icon (or in Chrome or Samsung Internet) and tap the bell again.</p>`);
+  }
+  let perm = Notification.permission;
+  if (perm === "default") perm = await Notification.requestPermission();
+  if (perm !== "granted") {
+    return infoSheet(`<h3>Alerts are blocked</h3><ol><li>Open your phone's <b>Settings</b>.</li><li>Tap <b>Notifications</b>, then <b>App notifications</b>.</li><li>Find <b>Claude Daily</b> (or Chrome) and turn it on.</li><li>Come back and tap the bell again.</li></ol>`);
+  }
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      const key = Uint8Array.from(atob(VAPID.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+      sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: key});
+    }
+    const code = "CDPUSH:" + btoa(JSON.stringify(sub.toJSON()));
+    alertState();
+    infoSheet(`<h3>Breaking news alerts</h3><p>One last step: tap <b>Copy code</b>, then paste it into your chat with Claude. Alerts start within the hour. You get at most 2 alerts an hour and 6 a day, only for big sudden news.</p><textarea readonly id="pcode">${code}</textarea><button class="go" id="pcopy">Copy code</button>`);
+    $("#pcopy").onclick = async () => { try { await navigator.clipboard.writeText(code); toast("Copied. Now paste it to Claude."); } catch(e){ $("#pcode").select(); document.execCommand("copy"); toast("Copied"); } };
+  } catch(e) {
+    infoSheet(`<h3>Couldn't turn on alerts</h3><p>${esc(String(e.message || e))}</p><p>Try again from the Home screen app, or in Chrome.</p>`);
+  }
+};
+if ("serviceWorker" in navigator) alertState();
+
+async function load(){
+  let enc;
+  try { enc = await (await fetch("feed.json?t=" + Date.now(), {cache:"no-store"})).json(); }
+  catch(e){ $("#list").innerHTML = `<p class="empty">Couldn't load the feed. Check your connection and tap ↻.</p>`; return; }
+  let data;
+  if (enc.v === 0) data = enc.plain;
+  else {
+    const pw = store.get("pw");
+    if (!pw) { $("#lock").hidden = false; return; }
+    try { data = await decrypt(enc, pw); }
+    catch(e){ store.del("pw"); $("#err").textContent = "That password didn't work."; $("#lock").hidden = false; return; }
+  }
+  $("#lock").hidden = true;
+  stories = data.stories;
+  $("#upd").textContent = "Updated " + ago(data.generated);
+  const want = new URLSearchParams(location.search).get("tab");
+  if (want) { store.set("tab", want); history.replaceState(null, "", location.pathname); }
+  const saved = store.get("tab");
+  if (saved && document.querySelector(`#filters button[data-f="${saved}"]`)) { filter = saved; document.querySelectorAll("#filters button").forEach(x => x.setAttribute("aria-pressed", x.dataset.f === saved)); }
+  render();
+}
+$("#lockform").onsubmit = e => { e.preventDefault(); $("#err").textContent = ""; store.set("pw", $("#pw").value); load(); };
+const opened = Date.now();
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden || current) return;
+  if (Date.now() - opened > 20 * 60e3) return location.reload();  // pick up app updates, not just new stories
+  load();
+});
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+load();
+</script>
+</body>
+</html>

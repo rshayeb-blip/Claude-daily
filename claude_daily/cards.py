@@ -289,9 +289,10 @@ def feed(stories: list[Story], top: int, briefs: dict | None = None) -> dict:
             if it is not lead and it.title.lower() != lead.title.lower() and len(angles) < 4:
                 angles.append({"name": it.source, "title": it.title, "url": it.url, "cls": _cls(it)})
         body = max((_text(i) for i in st.items), key=len, default="")
+        full = any(i.parts > 1 for i in st.items)  # a speech/thread joined from several posts: show all of it
         brief = briefs.get(story_key(st)) or auto_brief(st, body)
         out.append({
-            "title": clean_title(lead.title) or lead.title, "url": lead.url, "body": _trim(body, 900),
+            "title": clean_title(lead.title) or lead.title, "url": lead.url, "body": body[:12000] if full else _trim(body, 900), "full": full,
             "dek": dek(body) if body else "",
             "brief": brief, "angles": angles,
             "time": st.latest.isoformat(), "sources": srcs, "score": round(st.score, 4),

@@ -57,7 +57,10 @@ async def export_session() -> None:
 
 
 def _title(text: str) -> str:
-    first = next((ln.strip() for ln in text.splitlines() if ln.strip()), "")
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    first = lines[0] if lines else ""
+    if first.endswith(":") and len(first) < 90 and len(lines) > 1:  # 'Speaker:' line: add what they said
+        first = first + " " + lines[1]
     if len(first) > 140:  # long first line: use its first sentence
         m = re.match(r"(.{30,140}?[.!?])\s", first + " ")
         first = m.group(1) if m else first[:137].rsplit(" ", 1)[0] + "…"
@@ -80,6 +83,52 @@ def _media(m) -> str:
     return ""
 
 
+_EMO = re.compile("[\U0001F000-\U0001FAFF\U00002600-\U000027BF\U0001F1E6-\U0001F1FF\uFE0F\u200D]+")
+_GENERIC_HEAD = re.compile(r"^(breaking|urgent|update|just in|developing|now|watch|video|exclusive|alert|عاجل|متابعة)\b", re.I)
+_CONT_END = re.compile(r"(\.\.\.|…|:|,|\(\d+/\d+\)|\b\d+/\d+)\s*$")
+_CONT_START = re.compile(r"^(\.\.\.|…|\(?\d+/\d+\)?|part \d|cont(inued|\.)|and |but |[a-z])", re.I)
+
+
+def _head(text: str) -> str:
+    """A post's 'Speaker:' header line (e.g. 'Israeli Foreign Minister Yair Lapid:'), normalised; '' if none."""
+    first = next((ln.strip() for ln in text.splitlines() if ln.strip()), "")
+    h = _EMO.sub("", first).strip(" *_-")
+    if not h.endswith(":") or len(h) > 120 or len(h.split()) < 2 or _GENERIC_HEAD.match(h):
+        return ""
+    return re.sub(r"\W+", " ", h).strip().lower()
+
+
+def _continues(prev: dict, nxt: dict, gap_min: float) -> bool:
+    """Is `nxt` the next part of the same speech/story as `prev` (same channel, posted right after)?"""
+    if prev["gid"] and prev["gid"] == nxt["gid"]:
+        return True  # one album
+    if gap_min > 20:
+        return False
+    if prev["head"] and prev["head"] == nxt["head"]:
+        return True  # same 'Speaker:' header repeated on each part
+    return bool(_CONT_END.search(prev["text"]) and _CONT_START.match(nxt["text"].lstrip()))
+
+
+def _join_parts(posts: list[dict]) -> list[dict]:
+    """Join back-to-back parts of one speech or story into a single post (oldest first)."""
+    out: list[dict] = []
+    for p in sorted(posts, key=lambda x: x["date"]):
+        if out and _continues(out[-1]["last"], p, (p["date"] - out[-1]["last"]["date"]).total_seconds() / 60):
+            cur = out[-1]
+            text = p["text"]
+            if cur["head"] and p["head"] == cur["head"]:  # don't repeat the speaker line
+                text = text.split("\n", 1)[1].strip() if "\n" in text else ""
+            if text:
+                cur["text"] += "\n\n" + text
+            cur["media"] = cur["media"] or p["media"]
+            cur["views"] = max(cur["views"] or 0, p["views"] or 0) or None
+            cur["parts"] += 1
+            cur["last"] = p
+        else:
+            out.append({**p, "parts": 1, "last": p})
+    return out
+
+
 def _link(entity, msg_id: int) -> str:
     if getattr(entity, "username", None):
         return f"https://t.me/{entity.username}/{msg_id}"
@@ -93,6 +142,7 @@ async def fetch(cfg: dict, lookback_hours: int) -> list[Item]:
     limit = int(tcfg.get("max_posts_per_channel", 100))
     weight = float(tcfg.get("source_weight", 1.0))
     items: list[Item] = []
+    joined = 0
 
     c = client()
     await c.connect()
@@ -119,22 +169,31 @@ async def fetch(cfg: dict, lookback_hours: int) -> list[Item]:
             name = getattr(ent, "title", "") or getattr(ent, "username", "")
             if name.lower() in exclude or (getattr(ent, "username", "") or "").lower() in exclude:
                 continue
+            posts = []
             async for m in c.iter_messages(ent, limit=limit):
                 if m.date < since:
                     break
                 text = _strip_sig((m.message or "").strip())
                 media = _media(m)
-                if len(re.sub(r"[^\w]+", "", text)) < 25 and not media:
+                if not text and not media:
+                    continue
+                posts.append({"id": m.id, "date": m.date, "text": text, "media": media, "views": getattr(m, "views", None),
+                              "gid": getattr(m, "grouped_id", None), "head": _head(text)})
+            for p in _join_parts(posts):
+                text = p["text"]
+                if len(re.sub(r"[^\w]+", "", text)) < 25 and not p["media"]:
                     continue  # nothing to read and nothing to watch
                 if not text:
                     continue  # media-only post with no caption at all
+                joined += p["parts"] > 1
                 items.append(Item(
-                    source=name, kind="telegram", title=_title(text), url=_link(ent, m.id),
-                    published=m.date, summary=text[:500], body=text[:2500], lean="telegram", stance="",
-                    weight=weight, views=getattr(m, "views", None), media=media,
+                    source=name, kind="telegram", title=_title(text), url=_link(ent, p["id"]),
+                    published=p["last"]["date"], summary=text[:500], body=text[:12000], lean="telegram", stance="",
+                    weight=weight, views=p["views"], media=p["media"], parts=p["parts"],
                 ))
     finally:
         await c.disconnect()
+    print(f"  · Telegram: joined {joined} multi-part posts (speeches/threads) into single cards")
     return items
 
 

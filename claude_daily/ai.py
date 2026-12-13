@@ -47,7 +47,7 @@ def _material(st: Story) -> str:
     parts = []
     for it in st.items[:6]:
         text = it.body or it.summary
-        parts.append(f"### {it.source} ({it.lean})\nHeadline: {it.title}\n{text[:1800]}")
+        parts.append(f"### {it.source} ({it.lean})\nHeadline: {it.title}\n{text[:6000 if it.parts > 1 else 1800]}")
     return "\n\n".join(parts)
 
 

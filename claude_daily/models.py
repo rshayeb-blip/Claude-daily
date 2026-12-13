@@ -18,6 +18,7 @@ class Item:
     views: int | None = None   # Telegram view count, when known
     body: str = ""             # fuller text (feed content or full Telegram post), for the cards
     media: str = ""            # "video" or "photo" when the post/article carries them
+    parts: int = 1             # Telegram: how many back-to-back posts were joined into this one
 
 
 @dataclass

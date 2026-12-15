@@ -61,7 +61,7 @@ def build(send: bool = True, use_telegram: bool = True, open_page: bool = False)
     print(f"Web page: {page}")
     from . import ai
     briefs = ai.briefings(stories, cfg)
-    app = cards.build_site(stories, int(cfg.get("cards", {}).get("top_stories", 120)), config.OUTPUT_DIR / "site", briefs)
+    app = cards.build_site(stories, int(cfg.get("cards", {}).get("top_stories", 120)), config.OUTPUT_DIR / "site", briefs, cfg.get("breaking", {}).get("probe", []))
     print(f"Swipe-card app: {app}")
     from . import push
     push.send_breaking(stories, cfg.get("breaking", {}))

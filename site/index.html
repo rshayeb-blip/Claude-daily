@@ -65,7 +65,7 @@ main{padding:0 20px 40px;max-width:1100px;margin:0 auto}
 background:var(--sheet);border-radius:22px 22px 0 0;display:flex;flex-direction:column;box-shadow:0 -10px 40px rgba(46,38,29,.25)}
 #sheet.on{transform:translate(-50%,0)}
 #sheet .grab{width:44px;height:5px;border-radius:3px;background:#c9b99f;margin:10px auto 4px;flex:none}
-#sheet .full{white-space:pre-line}.body{overflow:auto;padding:10px 22px 22px;display:flex;flex-direction:column;gap:14px}
+#sheet .full,#reader .full{white-space:pre-line}.body{overflow:auto;padding:10px 22px 22px;display:flex;flex-direction:column;gap:14px}
 #sheet h3{font-size:22px;line-height:1.28;letter-spacing:-.01em;font-weight:550}
 #sheet .hook{font-size:17.5px;line-height:1.55;color:var(--fg)}
 #sheet .hook.lit{text-align:justify;hyphens:auto;font-family:'Bitstream Charter',Charter,Georgia,serif;font-size:18.5px;line-height:1.75;white-space:pre-line}
@@ -361,17 +361,16 @@ function earlierHTML(early, rowsOf){
 let current = null;
 function detail(s){
   const b = s.brief && s.brief.summary ? s.brief : null, lit = s.tags.includes("literature");
-  const top = lit ? s.body : (b ? b.summary : (s.full ? s.dek : (s.dek || s.body)));
-  const hasPts = b && b.key_points && b.key_points.length;
+  const top = lit || (s.full && s.body) ? s.body : (b ? b.summary : (s.dek || s.body));  // a Telegram post or joined speech: the whole text
+  const hasPts = !s.full && b && b.key_points && b.key_points.length;
   const rest = s.full ? "" : lit || hasPts ? "" : (s.body && s.body !== top && !s.body.startsWith(top) ? s.body : (s.body && s.body.length > (top || "").length + 40 ? s.body.slice((top || "").length).trim() : ""));
   const body = `
     <div class="kick"><span class="dot"></span>${esc(kicker(s))}<span class="t">${esc(when(s))}</span></div>
     <h3>${esc(s.title)}</h3>
     ${s.media ? `<a class="media" href="${esc(s.media.url)}" target="_blank" rel="noopener">${s.media.kind === "photo" ? "▣ See the photos" : "▶ Watch the video"}${s.media.where === "telegram" ? " on Telegram" : " in the article"}</a>` : ""}
-    ${top ? `<p class="hook${lit ? " lit" : ""}">${esc(top)}</p>` : s.media ? "" : `<p class="more">${esc((s.sources[0]?.name || "This outlet").replace(/ \(via Google News\)/, ""))} doesn't share a preview of this story. Tap Read article to open it.</p>`}
+    ${top ? `<p class="hook${lit ? " lit" : ""}${s.full ? " full" : ""}">${esc(top)}</p>` : s.media ? "" : `<p class="more">${esc((s.sources[0]?.name || "This outlet").replace(/ \(via Google News\)/, ""))} doesn't share a preview of this story. Tap Read article to open it.</p>`}
     ${hasPts ? `<div class="pts"><p class="lbl">Key points</p><ul>${b.key_points.map(k => `<li>${esc(k)}</li>`).join("")}</ul></div>` : ""}
     ${b && b.why_it_matters ? `<div class="why">${esc(b.why_it_matters)}</div>` : ""}
-    ${s.full && s.body ? `<div><p class="lbl">Full text</p><p class="more full">${esc(s.body)}</p></div>` : ""}
     ${rest ? `<div><p class="lbl">More</p><p class="more">${esc(rest)}</p></div>` : ""}
     ${s.angles?.length ? `<div><p class="lbl">How others cover it</p><ul class="angles">${s.angles.map(a => `<li><b>${esc(a.name.replace(/ \(via Google News\)/, ""))}</b><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a></li>`).join("")}</ul></div>` : ""}
     <p class="lbl" style="margin:0">${esc(srcLine(s))}</p>`;

@@ -1,5 +1,5 @@
 # How far back each run looks
-lookback_hours: 24
+lookback_hours: 240   # 10 days: posts stay in the app (and searchable) for 10 days
 # Keep the newest N items per news site, so big wires don't crowd out smaller outlets
 max_items_per_source: 30
 # Telegram: read every broadcast channel you follow, minus these (usernames or titles)
@@ -67,6 +67,6 @@ breaking:
                '(plunges?|plummets?|crash(es)?|tumbles?|soars?)\W+(\w+\W+){0,4}(bitcoin|stocks?|markets?|oil|gold|silver|crypto)']
   novelty: ['first (attack|time|ever|strike|hit)', 'for the first time', 'unprecedented', 'historic']
   marker:  ['^\W*(breaking|urgent|just in|flash)\b', '\U0001F6A8', '\u26A1']
-  probe: []   # regexes: logs counts only (never headlines) for debugging a missed story
+  probe: ['lapid']   # regexes: logs counts only (never headlines) for debugging a missed story
 # Two stories are merged when their titles overlap this much (0-1)
 dedupe_threshold: 0.55

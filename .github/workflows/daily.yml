@@ -33,6 +33,7 @@ jobs:
             data/ai_cache.json
             data/enrich_cache.json
             data/push_sent.json
+            data/archive.json.gz
             data/literature
           key: ai-cache-${{ github.run_id }}
           restore-keys: ai-cache-

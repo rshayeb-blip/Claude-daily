@@ -6,6 +6,7 @@ page can live on a public URL while only someone with the password can read the 
 from __future__ import annotations
 
 import base64
+import gzip
 import re
 import json
 import os
@@ -377,6 +378,24 @@ def _literature() -> list[dict]:
         return []
 
 
+def light_card(st) -> dict:
+    """A short card for a story that didn't make today's feed, kept in the 10-day archive for search."""
+    lead = st.lead
+    seen, srcs = set(), []
+    for it in st.items:
+        if it.source not in seen:
+            seen.add(it.source)
+            srcs.append({"name": it.source, "url": it.url, "cls": _cls(it), "lean": it.lean})
+    body = max((_text(i) for i in st.items), key=len, default="")
+    saved = dict(_LEB_WHY)
+    tags = _tags(st, srcs)
+    _LEB_WHY.clear(); _LEB_WHY.update(saved)  # keep the Lebanon log line about the feed only
+    return {"title": clean_title(lead.title) or lead.title, "url": lead.url, "dek": dek(body, 170) if body else "",
+            "time": st.latest.isoformat(), "sources": [{k: x[k] for k in ("name", "cls")} for x in srcs[:4]], "score": round(st.score, 4),
+            "tags": tags,
+            "radar": len(getattr(st, "angles", [])) >= 2, "media": _media(st)}
+
+
 def encrypt(payload: bytes, password: str) -> dict:
     from cryptography.hazmat.primitives import hashes
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -398,8 +417,17 @@ def build_site(stories: list[Story], top: int, out_dir: Path, briefs: dict | Non
     if out_dir.exists():
         shutil.rmtree(out_dir)
     shutil.copytree(ROOT / "site", out_dir)
-    data = json.dumps(feed(stories, top, briefs), ensure_ascii=False).encode()
+    fd = feed(stories, top, briefs)
+    data = json.dumps(fd, ensure_ascii=False).encode()
     body = encrypt(data, password) if password else {"v": 0, "plain": json.loads(data)}
     (out_dir / "feed.json").write_text(json.dumps(body), encoding="utf-8")
+    # 10-day archive for search and "Earlier" (gzipped before encrypting: it is large)
+    from . import archive
+    in_feed = {s.get("url") or s.get("title") for s in fd["stories"]}
+    others = [light_card(st) for st in stories if (st.lead.url or st.lead.title) not in in_feed]
+    arc = archive.update(fd["stories"], others, password)
+    raw = gzip.compress(json.dumps(arc, ensure_ascii=False).encode())
+    abody = dict(encrypt(raw, password), z=1) if password else {"v": 0, "z": 0, "plain": arc}
+    (out_dir / "archive.json").write_text(json.dumps(abody), encoding="utf-8")
     (out_dir / ".nojekyll").write_text("")
     return out_dir / "index.html"

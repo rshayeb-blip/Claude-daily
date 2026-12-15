@@ -21,7 +21,7 @@ CACHE_FILE = DATA_DIR / "enrich_cache.json"
 UA = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36"
 MIN_TEXT = 160          # stories with less text than this get enriched
 DEADLINE_S = 300        # total time budget per run
-KEEP_S = 4 * 86400      # forget cached entries after 4 days
+KEEP_S = 11 * 86400     # forget cached entries after 11 days (posts stay 10 days)
 _JUNK = re.compile(r"(cookie|subscribe|sign up|newsletter|all rights reserved|javascript|advertisement|"
                    r"log in|privacy policy|terms of (use|service)|follow us|read more:|click here)", re.I)
 
@@ -144,7 +144,7 @@ def _load() -> dict:
 def enrich(items: list) -> None:
     """Give each Item in `items` a body (and its real URL) when its feed text is thin."""
     cache, now = _load(), time.time()
-    # keep successes for 4 days; retry failures after 6 hours (Google sometimes rate-limits link decoding)
+    # keep successes for 11 days; retry failures after 6 hours (Google sometimes rate-limits link decoding)
     cache = {k: v for k, v in cache.items()
              if now - v.get("t", 0) < (KEEP_S if (v.get("summary") or v.get("body")) else 6 * 3600)}
     todo = [i for i in items if len(max(i.body, i.summary, key=len)) < MIN_TEXT and i.url.startswith("http")]

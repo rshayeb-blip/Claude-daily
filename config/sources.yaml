@@ -56,22 +56,22 @@ sources:
   - {name: "Gulf Business", url: "https://news.google.com/rss/search?q=when:2d+site:gulfbusiness.com&hl=en-US&gl=US&ceid=US:en", lean: business (Gulf), stance: industry, weight: 1.0, enabled: true}
 
   # ---------- Fitness, training, nutrition & recovery (BoxLife and similar, from your LinkedIn) ----------
-  - {name: "BoxLife Magazine", url: "https://news.google.com/rss/search?q=when:7d+%22boxlife%22+OR+site:boxlifemagazine.com&hl=en-US&gl=US&ceid=US:en", lean: fitness (CrossFit/functional), stance: fitness, weight: 1.0, lookback_hours: 168, enabled: true}
-  - {name: "Morning Chalk Up", url: "https://news.google.com/rss/search?q=when:7d+site:morningchalkup.com&hl=en-US&gl=US&ceid=US:en", lean: fitness (CrossFit news), stance: fitness, weight: 1.0, lookback_hours: 168, enabled: true}
-  - {name: "BarBend", url: "https://news.google.com/rss/search?q=when:7d+site:barbend.com&hl=en-US&gl=US&ceid=US:en", lean: fitness (strength), stance: fitness, weight: 1.0, lookback_hours: 168, enabled: true}
-  - {name: "Breaking Muscle", url: "https://news.google.com/rss/search?q=when:7d+site:breakingmuscle.com&hl=en-US&gl=US&ceid=US:en", lean: fitness (training), stance: fitness, weight: 1.0, lookback_hours: 168, enabled: true}
-  - {name: "Stronger by Science", url: "https://news.google.com/rss/search?q=when:7d+site:strongerbyscience.com&hl=en-US&gl=US&ceid=US:en", lean: fitness (research-based), stance: fitness, weight: 1.0, lookback_hours: 168, enabled: true}
-  - {name: "Examine", url: "https://news.google.com/rss/search?q=when:7d+site:examine.com&hl=en-US&gl=US&ceid=US:en", lean: nutrition (research-based), stance: fitness, weight: 1.0, lookback_hours: 168, enabled: true}
-  - {name: "Men's Health Fitness", url: "https://news.google.com/rss/search?q=when:7d+site:menshealth.com+fitness&hl=en-US&gl=US&ceid=US:en", lean: fitness (mainstream), stance: fitness, weight: 1.0, lookback_hours: 168, enabled: true}
-  - {name: "Healthline Nutrition", url: "https://news.google.com/rss/search?q=when:7d+site:healthline.com+nutrition&hl=en-US&gl=US&ceid=US:en", lean: nutrition (mainstream), stance: fitness, weight: 1.0, lookback_hours: 168, enabled: true}
+  - {name: "BoxLife Magazine", url: "https://news.google.com/rss/search?q=when:10d+%22boxlife%22+OR+site:boxlifemagazine.com&hl=en-US&gl=US&ceid=US:en", lean: fitness (CrossFit/functional), stance: fitness, weight: 1.0, lookback_hours: 240, enabled: true}
+  - {name: "Morning Chalk Up", url: "https://news.google.com/rss/search?q=when:10d+site:morningchalkup.com&hl=en-US&gl=US&ceid=US:en", lean: fitness (CrossFit news), stance: fitness, weight: 1.0, lookback_hours: 240, enabled: true}
+  - {name: "BarBend", url: "https://news.google.com/rss/search?q=when:10d+site:barbend.com&hl=en-US&gl=US&ceid=US:en", lean: fitness (strength), stance: fitness, weight: 1.0, lookback_hours: 240, enabled: true}
+  - {name: "Breaking Muscle", url: "https://news.google.com/rss/search?q=when:10d+site:breakingmuscle.com&hl=en-US&gl=US&ceid=US:en", lean: fitness (training), stance: fitness, weight: 1.0, lookback_hours: 240, enabled: true}
+  - {name: "Stronger by Science", url: "https://news.google.com/rss/search?q=when:10d+site:strongerbyscience.com&hl=en-US&gl=US&ceid=US:en", lean: fitness (research-based), stance: fitness, weight: 1.0, lookback_hours: 240, enabled: true}
+  - {name: "Examine", url: "https://news.google.com/rss/search?q=when:10d+site:examine.com&hl=en-US&gl=US&ceid=US:en", lean: nutrition (research-based), stance: fitness, weight: 1.0, lookback_hours: 240, enabled: true}
+  - {name: "Men's Health Fitness", url: "https://news.google.com/rss/search?q=when:10d+site:menshealth.com+fitness&hl=en-US&gl=US&ceid=US:en", lean: fitness (mainstream), stance: fitness, weight: 1.0, lookback_hours: 240, enabled: true}
+  - {name: "Healthline Nutrition", url: "https://news.google.com/rss/search?q=when:10d+site:healthline.com+nutrition&hl=en-US&gl=US&ceid=US:en", lean: nutrition (mainstream), stance: fitness, weight: 1.0, lookback_hours: 240, enabled: true}
 
   # ---------- Peptides, protein, collagen & supplement research ----------
-  - {name: "Peptides research", url: "https://news.google.com/rss/search?q=when:7d+peptides+(research+OR+study+OR+trial)&hl=en-US&gl=US&ceid=US:en", lean: topic search, stance: fitness, weight: 1.0, lookback_hours: 168, enabled: true}
-  - {name: "Collagen research", url: "https://news.google.com/rss/search?q=when:7d+collagen+(study+OR+research+OR+supplement)&hl=en-US&gl=US&ceid=US:en", lean: topic search, stance: fitness, weight: 1.0, lookback_hours: 168, enabled: true}
-  - {name: "Protein & supplements research", url: "https://news.google.com/rss/search?q=when:7d+(protein+OR+creatine+OR+supplement)+(study+OR+research)+nutrition&hl=en-US&gl=US&ceid=US:en", lean: topic search, stance: fitness, weight: 1.0, lookback_hours: 168, enabled: true}
-  - {name: "NutraIngredients", url: "https://news.google.com/rss/search?q=when:7d+site:nutraingredients.com&hl=en-US&gl=US&ceid=US:en", lean: trade press (supplements), stance: fitness, weight: 1.0, lookback_hours: 168, enabled: true}
-  - {name: "Nutritional Outlook", url: "https://news.google.com/rss/search?q=when:7d+site:nutritionaloutlook.com&hl=en-US&gl=US&ceid=US:en", lean: trade press (supplements), stance: fitness, weight: 1.0, lookback_hours: 168, enabled: true}
-  - {name: "ScienceDaily Nutrition", url: "https://www.sciencedaily.com/rss/health_medicine/nutrition.xml", lean: science news, stance: fitness, weight: 1.0, lookback_hours: 168, enabled: true}
+  - {name: "Peptides research", url: "https://news.google.com/rss/search?q=when:10d+peptides+(research+OR+study+OR+trial)&hl=en-US&gl=US&ceid=US:en", lean: topic search, stance: fitness, weight: 1.0, lookback_hours: 240, enabled: true}
+  - {name: "Collagen research", url: "https://news.google.com/rss/search?q=when:10d+collagen+(study+OR+research+OR+supplement)&hl=en-US&gl=US&ceid=US:en", lean: topic search, stance: fitness, weight: 1.0, lookback_hours: 240, enabled: true}
+  - {name: "Protein & supplements research", url: "https://news.google.com/rss/search?q=when:10d+(protein+OR+creatine+OR+supplement)+(study+OR+research)+nutrition&hl=en-US&gl=US&ceid=US:en", lean: topic search, stance: fitness, weight: 1.0, lookback_hours: 240, enabled: true}
+  - {name: "NutraIngredients", url: "https://news.google.com/rss/search?q=when:10d+site:nutraingredients.com&hl=en-US&gl=US&ceid=US:en", lean: trade press (supplements), stance: fitness, weight: 1.0, lookback_hours: 240, enabled: true}
+  - {name: "Nutritional Outlook", url: "https://news.google.com/rss/search?q=when:10d+site:nutritionaloutlook.com&hl=en-US&gl=US&ceid=US:en", lean: trade press (supplements), stance: fitness, weight: 1.0, lookback_hours: 240, enabled: true}
+  - {name: "ScienceDaily Nutrition", url: "https://www.sciencedaily.com/rss/health_medicine/nutrition.xml", lean: science news, stance: fitness, weight: 1.0, lookback_hours: 240, enabled: true}
 
   # ---------- From your Google News follows (added 2026-12-01) ----------
   # News outlets you follow
@@ -168,7 +168,7 @@ sources:
   - {name: "Showbiz Cheat Sheet", url: "https://news.google.com/rss/search?q=when:3d+site:cheatsheet.com&hl=en-US&gl=US&ceid=US:en", lean: lifestyle, stance: life, weight: 0.5, lookback_hours: 72, enabled: true}
   - {name: "MensXP", url: "https://news.google.com/rss/search?q=when:3d+site:mensxp.com&hl=en-US&gl=US&ceid=US:en", lean: lifestyle, stance: life, weight: 0.6, lookback_hours: 72, enabled: true}
   - {name: "BuzzFeed News", url: "https://news.google.com/rss/search?q=when:3d+site:buzzfeednews.com&hl=en-US&gl=US&ceid=US:en", lean: lifestyle, stance: life, weight: 0.5, lookback_hours: 72, enabled: true}
-  - {name: "Bodybuilding.com", url: "https://news.google.com/rss/search?q=when:7d+site:bodybuilding.com&hl=en-US&gl=US&ceid=US:en", lean: fitness, stance: fitness, weight: 1.0, lookback_hours: 168, enabled: true}
+  - {name: "Bodybuilding.com", url: "https://news.google.com/rss/search?q=when:10d+site:bodybuilding.com&hl=en-US&gl=US&ceid=US:en", lean: fitness, stance: fitness, weight: 1.0, lookback_hours: 240, enabled: true}
 
   # ---------- Lebanon (own tab) ----------
   - {name: "961 News", url: "https://www.the961.com/feed/", lean: independent (Lebanon), stance: lebanon, weight: 1.1, lookback_hours: 48, enabled: false}
@@ -180,12 +180,12 @@ sources:
   - {name: "Lebanon news", url: "https://news.google.com/rss/search?q=when:1d+(Lebanon+OR+Beirut+OR+Hezbollah)&hl=en-US&gl=US&ceid=US:en", lean: topic search, stance: lebanon, weight: 1.0, enabled: true}
 
   # Lebanon reads: culture, food, history, travel, people (not just news); kept for a week
-  - {name: "Lebanon culture & food", url: "https://news.google.com/rss/search?q=when:7d+(Lebanon+OR+Lebanese+OR+Beirut)+(culture+OR+food+OR+cuisine+OR+recipe+OR+heritage+OR+history+OR+artist+OR+film+OR+music+OR+novel)&hl=en-US&gl=US&ceid=US:en", lean: features, stance: lebanon, weight: 0.9, lookback_hours: 168, enabled: true}
-  - {name: "Lebanon travel & places", url: "https://news.google.com/rss/search?q=when:7d+(Lebanon+OR+Beirut+OR+Byblos+OR+Batroun+OR+Baalbek+OR+Jounieh)+(travel+OR+tourism+OR+hike+OR+village+OR+restaurant+OR+beach+OR+ruins)&hl=en-US&gl=US&ceid=US:en", lean: features, stance: lebanon, weight: 0.8, lookback_hours: 168, enabled: true}
-  - {name: "Lebanese people & diaspora", url: "https://news.google.com/rss/search?q=when:7d+(Lebanese-American+OR+%22Lebanese+diaspora%22+OR+%22Lebanese+chef%22+OR+%22Lebanese+designer%22+OR+%22Lebanese+entrepreneur%22)&hl=en-US&gl=US&ceid=US:en", lean: features, stance: lebanon, weight: 0.8, lookback_hours: 168, enabled: true}
-  - {name: "Executive Magazine", url: "https://news.google.com/rss/search?q=when:7d+site:executive-magazine.com&hl=en-US&gl=US&ceid=US:en", lean: business (Lebanon), stance: lebanon, weight: 0.9, lookback_hours: 168, enabled: true}
-  - {name: "Beirut Today", url: "https://news.google.com/rss/search?q=when:7d+site:beirut-today.com&hl=en-US&gl=US&ceid=US:en", lean: independent (Lebanon), stance: lebanon, weight: 0.9, lookback_hours: 168, enabled: true}
-  - {name: "L'Orient Today culture", url: "https://news.google.com/rss/search?q=when:7d+site:lorientlejour.com+(culture+OR+food+OR+heritage+OR+art+OR+books)&hl=en-US&gl=US&ceid=US:en", lean: center (Lebanon), stance: lebanon, weight: 0.9, lookback_hours: 168, enabled: true}
+  - {name: "Lebanon culture & food", url: "https://news.google.com/rss/search?q=when:10d+(Lebanon+OR+Lebanese+OR+Beirut)+(culture+OR+food+OR+cuisine+OR+recipe+OR+heritage+OR+history+OR+artist+OR+film+OR+music+OR+novel)&hl=en-US&gl=US&ceid=US:en", lean: features, stance: lebanon, weight: 0.9, lookback_hours: 240, enabled: true}
+  - {name: "Lebanon travel & places", url: "https://news.google.com/rss/search?q=when:10d+(Lebanon+OR+Beirut+OR+Byblos+OR+Batroun+OR+Baalbek+OR+Jounieh)+(travel+OR+tourism+OR+hike+OR+village+OR+restaurant+OR+beach+OR+ruins)&hl=en-US&gl=US&ceid=US:en", lean: features, stance: lebanon, weight: 0.8, lookback_hours: 240, enabled: true}
+  - {name: "Lebanese people & diaspora", url: "https://news.google.com/rss/search?q=when:10d+(Lebanese-American+OR+%22Lebanese+diaspora%22+OR+%22Lebanese+chef%22+OR+%22Lebanese+designer%22+OR+%22Lebanese+entrepreneur%22)&hl=en-US&gl=US&ceid=US:en", lean: features, stance: lebanon, weight: 0.8, lookback_hours: 240, enabled: true}
+  - {name: "Executive Magazine", url: "https://news.google.com/rss/search?q=when:10d+site:executive-magazine.com&hl=en-US&gl=US&ceid=US:en", lean: business (Lebanon), stance: lebanon, weight: 0.9, lookback_hours: 240, enabled: true}
+  - {name: "Beirut Today", url: "https://news.google.com/rss/search?q=when:10d+site:beirut-today.com&hl=en-US&gl=US&ceid=US:en", lean: independent (Lebanon), stance: lebanon, weight: 0.9, lookback_hours: 240, enabled: true}
+  - {name: "L'Orient Today culture", url: "https://news.google.com/rss/search?q=when:10d+site:lorientlejour.com+(culture+OR+food+OR+heritage+OR+art+OR+books)&hl=en-US&gl=US&ceid=US:en", lean: center (Lebanon), stance: lebanon, weight: 0.9, lookback_hours: 240, enabled: true}
 
   # ---------- Football (own tab) ----------
   - {name: "Liverpool FC", url: "https://news.google.com/rss/search?q=when:2d+site:liverpoolfc.com&hl=en-US&gl=US&ceid=US:en", lean: club (official), stance: football, weight: 1.2, lookback_hours: 48, enabled: true}

@@ -20,7 +20,7 @@ header{position:sticky;top:0;z-index:5;background:var(--bg)}
 .top h1{font-size:24px;font-weight:800;letter-spacing:-.02em}
 .upd{color:var(--muted);font-size:13px;flex:1}
 #reload.spin{animation:spin .8s linear infinite;color:var(--accent)}@keyframes spin{to{transform:rotate(360deg)}}
-#bell{margin-left:auto;display:flex;align-self:center}#bell.on{color:var(--accent)}
+#bell{display:flex;align-self:center}#bell.on{color:var(--accent)}
 .alertbox textarea{width:100%;height:110px;font:12px/1.4 ui-monospace,monospace;background:var(--box);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px;margin:12px 0;word-break:break-all}
 .alertbox .go{border:0;border-radius:999px;background:var(--accent);color:#fff;font-weight:600;padding:11px 22px;font-size:15px}
 .alertbox ol{padding-left:20px;line-height:1.6}
@@ -48,6 +48,16 @@ main{padding:0 20px 40px;max-width:1100px;margin:0 auto}
 .thumb[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 .thumb.down[aria-pressed=true]{background:#c0392b;border-color:#c0392b;color:#fff}
 .empty{color:var(--muted);text-align:center;padding:60px 0}
+#sbar{display:flex;gap:10px;align-items:center;padding:6px 20px 10px}
+#sbar[hidden]{display:none}
+#q{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--pill);color:var(--fg);outline:none}
+#q:focus{border-color:var(--accent)}
+#qx{border:0;background:none;color:var(--accent);font:inherit;font-weight:600;font-size:15px;cursor:pointer;padding:6px 2px}
+#find{display:flex;align-self:center}#find.on{color:var(--accent)}
+.divider{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:22px 0 4px;border-bottom:1px solid var(--line)}
+.morebtn{display:block;margin:18px auto 6px;border:1.5px solid var(--fg);border-radius:999px;background:none;color:var(--fg);font:inherit;font-weight:600;font-size:15px;padding:10px 20px;cursor:pointer}
+.morebtn:disabled{opacity:.5}
+.qinfo{color:var(--muted);font-size:13px;padding:12px 0 2px}
 /* pop-up summary */
 #scrim{position:fixed;inset:0;background:rgba(46,38,29,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
 #scrim.on{opacity:1;pointer-events:auto}
@@ -103,12 +113,13 @@ main:has(.wide){padding-bottom:0}
 #reader li::marker{color:var(--accent)}
 #reader .rfoot{display:flex;gap:10px;align-items:center;padding-top:6px}
 #reader .rfoot .sp{flex:1}
-@media (min-width:700px){main{padding:0 28px 40px}.top,nav{padding-left:28px;padding-right:28px}.row h2{font-size:21px}}
+@media (min-width:700px){main{padding:0 28px 40px}.top,nav,#sbar{padding-left:28px;padding-right:28px}.row h2{font-size:21px}}
 </style>
 </head>
 <body>
 <header>
-  <div class="top"><h1>Claude Daily</h1><span class="upd" id="upd"></span><button id="bell" aria-label="Breaking news alerts"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></button><button id="reload" aria-label="Refresh">↻</button></div>
+  <div class="top"><h1>Claude Daily</h1><span class="upd" id="upd"></span><button id="find" aria-label="Search"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button id="bell" aria-label="Breaking news alerts"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></button><button id="reload" aria-label="Refresh">↻</button></div>
+  <div id="sbar" hidden><input id="q" type="search" placeholder="Search the last 10 days" autocomplete="off" enterkeyhint="search"><button id="qx">Cancel</button></div>
   <nav id="filters">
     <button data-f="all" aria-pressed="true">For you</button>
     <button data-f="breaking">Breaking</button>
@@ -239,16 +250,84 @@ function mixAll(list){
   }
   return out;
 }
+const inTab = s => filter === "all" || (filter === "breaking" ? s.breaking : filter === "world" ? inWorld(s) : filter === "sports" ? s.tags.includes("sports") && !s.tags.includes("football") : s.tags.includes(filter));
+
+// ---- 10-day archive: loaded only when you search or ask for earlier stories ----
+let archive = null, archiveP = null, earlierN = 0, query = "";
+const fix = s => { s.kw ||= []; s.tags ||= []; s.sources ||= []; return s; };
+async function gunzip(bytes){
+  const ds = new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")));
+  return JSON.parse(await ds.text());
+}
+function loadArchive(){
+  if (archive) return Promise.resolve(archive);
+  return archiveP ||= (async () => {
+    try {
+      const enc = await (await fetch("archive.json?t=" + Date.now(), {cache:"no-store"})).json();
+      let list;
+      if (enc.v === 0) list = enc.plain;
+      else {
+        const pw = store.get("pw");
+        const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+        const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt:b64(enc.salt), iterations:enc.iter, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+        const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(enc.iv)}, key, b64(enc.ct));
+        list = enc.z ? await gunzip(pt) : JSON.parse(new TextDecoder().decode(pt));
+      }
+      archive = list.map(fix);
+    } catch(e) { archive = []; archiveP = null; }
+    return archive;
+  })();
+}
+// Earlier stories for this tab: archived ones not already on screen, newest first
+function earlierFor(onScreen){
+  if (!archive) return [];
+  const seen = new Set(onScreen.map(s => normT(s.title) || s.url));
+  return archive.filter(s => {
+    const k = normT(s.title) || s.url;
+    if (seen.has(k) || !inTab(s) || (prefs.votes[sid(s)] || 0) < 0) return false;
+    seen.add(k); return true;
+  });
+}
+const fold = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+function hay(s){
+  const b = s.brief || {};
+  return s._hay ||= fold([s.dek, b.summary, (b.key_points || []).join(" "), b.why_it_matters, s.body, s.sources.map(x => x.name).join(" ")].join(" "));
+}
+function renderSearch(){
+  const terms = fold(query).split(/\s+/).filter(Boolean);
+  const pool = [...stories.filter(s => !s.tags.includes("literature")), ...(archive || [])];
+  const seen = new Set(), inTitle = [], inText = [];
+  for (const s of pool) {
+    const k = normT(s.title) || s.url; if (seen.has(k)) continue;
+    const t = fold(s.title);
+    if (terms.every(w => t.includes(w))) { seen.add(k); inTitle.push(s); }
+    else if (terms.every(w => t.includes(w) || hay(s).includes(w))) { seen.add(k); inText.push(s); }
+  }
+  const byNew = (a, b) => new Date(b.time) - new Date(a.time);
+  inTitle.sort(byNew); inText.sort(byNew);
+  shown = [...inTitle, ...inText];
+  const n = shown.length, wait = !archive ? " Still loading older stories…" : "";
+  const info = n ? `${n} ${n === 1 ? "story" : "stories"} for “${esc(query)}” in the last 10 days.${wait}` : `Nothing found for “${esc(query)}”.${wait}`;
+  const rowsOf = xs => xs.slice(0, 150).map(s => rowHTML(s, shown.indexOf(s))).join("");
+  if (wideMQ.matches) {
+    $("#list").innerHTML = `<div class="wide"><div class="side"><p class="colhd">In the headline (${inTitle.length})</p>${rowsOf(inTitle)}</div><article id="reader"></article><div class="side"><p class="colhd">In the story (${inText.length})</p>${rowsOf(inText)}</div></div>`;
+    document.documentElement.style.setProperty("--hdr", document.querySelector("header").offsetHeight + "px");
+    if (n) showReader(shown.includes(sel) ? sel : shown[0], true); else $("#reader").innerHTML = `<p class="empty">${info}</p>`;
+  } else {
+    $("#list").innerHTML = `<p class="qinfo">${info}</p>` + rowsOf(inTitle) + (inText.length ? `<p class="divider">Mentioned in the story</p>` + rowsOf(inText) : "");
+  }
+}
 function render(){
+  if (query) return renderSearch();
   shown = stories
-    .filter(s => filter === "all" || (filter === "breaking" ? s.breaking : filter === "world" ? inWorld(s) : filter === "sports" ? s.tags.includes("sports") && !s.tags.includes("football") : s.tags.includes(filter)))
+    .filter(inTab)
     .filter(s => (prefs.votes[sid(s)] || 0) >= 0)
     .map(s => [s, (s.score || 0.01) * Math.exp(taste(s))])
     .map(([s, v]) => [s, readAt(s) && Date.now() - readAt(s) > 3600e3 ? v * 0.05 : v])  // stories you already opened sink on later refreshes
     .sort((a, b) => b[1] - a[1]).map(x => x[0])
     .filter((s, i, arr) => arr.findIndex(o => normT(o.title) === normT(s.title)) === i);  // never show the same headline twice
   if (filter === "all") shown = mixAll(shown);
-  if (!shown.length) { $("#list").innerHTML = `<p class="empty">${filter === "breaking" ? "No breaking news right now. Big sudden events show up here, and the bell can alert your phone." : "Nothing here right now."}</p>`; return; }
+  if (!shown.length && !earlierN) { $("#list").innerHTML = `<p class="empty">${filter === "breaking" ? "No breaking news right now. Big sudden events show up here, and the bell can alert your phone." : "Nothing here right now."}</p>` + (filter === "literature" ? "" : earlierHTML([], () => "")); return; }
   if (wideMQ.matches) {
     // Two different scrollers: on For you, news on the left and every other section on the right;
     // on a section tab, its top stories on the left and the newest on the right (no story in both).
@@ -262,13 +341,20 @@ function render(){
       R = shown.slice(half).sort((a, b) => new Date(b.time) - new Date(a.time));
       lh = "Top stories"; rh = "More, newest first";
     }
+    const early = earlierFor(shown).slice(0, earlierN); shown.push(...early);
     const rowsOf = xs => xs.map(s => rowHTML(s, shown.indexOf(s))).join("");
-    $("#list").innerHTML = `<div class="wide"><div class="side"><p class="colhd">${lh}</p>${rowsOf(L)}</div><article id="reader"></article><div class="side"><p class="colhd">${rh}</p>${rowsOf(R)}</div></div>`;
+    $("#list").innerHTML = `<div class="wide"><div class="side"><p class="colhd">${lh}</p>${rowsOf(L)}</div><article id="reader"></article><div class="side"><p class="colhd">${rh}</p>${rowsOf(R)}${earlierHTML(early, rowsOf)}</div></div>`;
     document.documentElement.style.setProperty("--hdr", document.querySelector("header").offsetHeight + "px");
     showReader(shown.includes(sel) ? sel : shown[0], true);
   } else {
-    $("#list").innerHTML = shown.map(rowHTML).join("");
+    const early = earlierFor(shown).slice(0, earlierN), base = shown.length; shown.push(...early);
+    $("#list").innerHTML = shown.slice(0, base).map(rowHTML).join("") + earlierHTML(early, xs => xs.map(s => rowHTML(s, shown.indexOf(s))).join(""));
   }
+}
+function earlierHTML(early, rowsOf){
+  const more = !archive || earlierFor(shown).length > 0;
+  return (early.length ? `<p class="divider">Earlier, last 10 days</p>` + rowsOf(early) : "") +
+    (more ? `<button class="morebtn" id="earlier">${early.length ? "Show more" : "Show earlier stories (last 10 days)"}</button>` : early.length ? `<p class="qinfo" style="text-align:center">That's everything from the last 10 days.</p>` : "");
 }
 
 // ---- pop-up summary ----
@@ -330,7 +416,16 @@ function onThumb(btn, s){
   document.querySelectorAll(".thumb").forEach(b => { const row = b.closest(".row"); const st = row ? shown[+row.dataset.i] : (b.closest("#reader") ? sel : current); if (st === s) b.setAttribute("aria-pressed", v === +b.dataset.v); });
   if (dir < 0 && v === -1) { closeSheet(); render(); }
 }
-$("#list").addEventListener("click", e => {
+$("#list").addEventListener("click", async e => {
+  const eb = e.target.closest("#earlier");
+  if (eb) {
+    eb.disabled = true; eb.textContent = "Loading…";
+    const side = eb.closest(".side"), y = side ? side.scrollTop : window.scrollY;
+    await loadArchive(); earlierN += 40; render();
+    if (side) { const s2 = document.querySelectorAll(".wide .side")[1]; if (s2) s2.scrollTop = y; } else window.scrollTo(0, y);
+    if (!earlierFor([]).length && archive && !archive.length) toast("Older stories aren't ready yet. They build up over the next hours.");
+    return;
+  }
   if (e.target.closest("#reader")) { const t = e.target.closest(".thumb"); if (t && sel) onThumb(t, sel); return; }
   const row = e.target.closest(".row"); if (!row) return;
   const s = shown[+row.dataset.i], btn = e.target.closest(".thumb");
@@ -342,7 +437,7 @@ $("#sfoot").addEventListener("click", e => { const btn = e.target.closest(".thum
 
 $("#filters").onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
-  filter = b.dataset.f; document.querySelectorAll("#filters button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  filter = b.dataset.f; earlierN = 0; if (query) closeSearch(); document.querySelectorAll("#filters button").forEach(x => x.setAttribute("aria-pressed", x === b));
   store.set("tab", filter); render(); window.scrollTo(0, 0);
 };
 $("#reload").onclick = async () => {
@@ -391,6 +486,24 @@ $("#bell").onclick = async () => {
 };
 if ("serviceWorker" in navigator) alertState();
 
+// ---- search ----
+let qT = null;
+function closeSearch(){ query = ""; $("#q").value = ""; $("#sbar").hidden = true; $("#find").classList.remove("on"); }
+$("#find").onclick = () => {
+  if (!$("#sbar").hidden) { closeSearch(); render(); return; }
+  $("#sbar").hidden = false; $("#find").classList.add("on"); $("#q").focus(); loadArchive();
+};
+$("#qx").onclick = () => { closeSearch(); render(); window.scrollTo(0, 0); };
+$("#q").addEventListener("input", () => {
+  clearTimeout(qT);
+  qT = setTimeout(async () => {
+    query = $("#q").value.trim(); if (query.length < 2) query = "";
+    render(); window.scrollTo(0, 0);
+    if (query && !archive) { await loadArchive(); if (query) render(); }
+  }, 250);
+});
+$("#q").addEventListener("keydown", e => { if (e.key === "Enter") $("#q").blur(); });
+
 async function load(){
   let enc;
   try { enc = await (await fetch("feed.json?t=" + Date.now(), {cache:"no-store"})).json(); }
@@ -404,7 +517,8 @@ async function load(){
     catch(e){ store.del("pw"); $("#err").textContent = "That password didn't work."; $("#lock").hidden = false; return; }
   }
   $("#lock").hidden = true;
-  stories = data.stories;
+  stories = data.stories.map(fix);
+  if (archive) { archive = null; archiveP = null; if (query || earlierN) loadArchive().then(() => render()); }
   $("#upd").textContent = "Updated " + ago(data.generated);
   const want = new URLSearchParams(location.search).get("tab");
   if (want) { store.set("tab", want); history.replaceState(null, "", location.pathname); }

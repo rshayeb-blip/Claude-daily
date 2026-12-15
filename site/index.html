@@ -291,7 +291,7 @@ function earlierFor(onScreen){
 const fold = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 function hay(s){
   const b = s.brief || {};
-  return s._hay ||= fold([s.dek, b.summary, (b.key_points || []).join(" "), b.why_it_matters, s.body, s.sources.map(x => x.name).join(" ")].join(" "));
+  return s._hay ||= fold([s.dek, b.summary, (b.key_points || []).join(" "), b.why_it_matters, s.body, s.x, s.sources.map(x => x.name).join(" ")].join(" "));
 }
 function renderSearch(){
   const terms = fold(query).split(/\s+/).filter(Boolean);

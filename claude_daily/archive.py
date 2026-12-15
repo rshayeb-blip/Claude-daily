@@ -12,6 +12,7 @@ import base64
 import gzip
 import json
 import os
+import re
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
@@ -67,7 +68,7 @@ def _load(password: str) -> list[dict]:
         return []
 
 
-def update(feed_cards: list[dict], other_cards: list[dict], password: str) -> list[dict]:
+def update(feed_cards: list[dict], other_cards: list[dict], password: str, words: dict | None = None, probe: list | None = None) -> list[dict]:
     """Merge this run's stories into the archive and return it, newest first."""
     cutoff = datetime.now(timezone.utc) - timedelta(days=KEEP_DAYS)
     by_key: dict[str, dict] = {}
@@ -82,6 +83,10 @@ def update(feed_cards: list[dict], other_cards: list[dict], password: str) -> li
             continue  # rebuilt every run from their own files
         by_key[_key(c)] = _slim(c)
 
+    for k, w in (words or {}).items():  # hidden search words from the full text
+        if k in by_key and w:
+            by_key[k]["x"] = w
+
     def fresh(c):
         try:
             return datetime.fromisoformat(c["time"]) >= cutoff
@@ -92,4 +97,8 @@ def update(feed_cards: list[dict], other_cards: list[dict], password: str) -> li
     DATA_DIR.mkdir(exist_ok=True)
     FILE.write_bytes(gzip.compress(json.dumps(kept, ensure_ascii=False).encode()))
     print(f"  · Archive: {len(kept)} stories from the last {KEEP_DAYS} days")
+    for t in probe or []:  # counts only (logs are public)
+        rx = re.compile(t, re.I)
+        vis = sum(bool(rx.search(" ".join([c.get("title", ""), c.get("dek", ""), json.dumps(c.get("brief") or "")]))) for c in kept)
+        print(f"  · Archive search {t!r}: {sum(bool(rx.search(c.get('x', ''))) or bool(rx.search(c.get('title', ''))) for c in kept)} stories findable ({vis} by headline/summary alone)")
     return kept

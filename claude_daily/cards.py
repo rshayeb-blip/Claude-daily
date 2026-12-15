@@ -378,6 +378,22 @@ def _literature() -> list[dict]:
         return []
 
 
+_SWORD = re.compile(r"[^\W_]{3,}")
+
+
+def search_words(st, cap: int = 160) -> str:
+    """Every distinct word of the story's full text (all outlets), so search finds names buried deep in a post."""
+    text = " ".join(f"{i.title} {i.summary} {i.body}" for i in st.items).lower()
+    seen: dict[str, None] = {}
+    for w in _SWORD.findall(text):
+        if w not in seen and not w.isdigit():
+            seen[w] = None
+            if len(seen) >= cap * 4:
+                break
+    # rarer (longer) words first: names and places matter more than "said" or "with"
+    return " ".join(sorted(seen, key=len, reverse=True)[:cap])
+
+
 def light_card(st) -> dict:
     """A short card for a story that didn't make today's feed, kept in the 10-day archive for search."""
     lead = st.lead
@@ -408,7 +424,7 @@ def encrypt(payload: bytes, password: str) -> dict:
     return {"v": 1, "iter": PBKDF2_ITERATIONS, "salt": b64(salt), "iv": b64(iv), "ct": b64(ct)}
 
 
-def build_site(stories: list[Story], top: int, out_dir: Path, briefs: dict | None = None) -> Path:
+def build_site(stories: list[Story], top: int, out_dir: Path, briefs: dict | None = None, probe: list | None = None) -> Path:
     load_env()
     password = os.environ.get("FEED_PASSWORD", "").strip()
     if os.environ.get("GITHUB_ACTIONS") and not password:
@@ -425,7 +441,8 @@ def build_site(stories: list[Story], top: int, out_dir: Path, briefs: dict | Non
     from . import archive
     in_feed = {s.get("url") or s.get("title") for s in fd["stories"]}
     others = [light_card(st) for st in stories if (st.lead.url or st.lead.title) not in in_feed]
-    arc = archive.update(fd["stories"], others, password)
+    words = {(st.lead.url or st.lead.title): search_words(st) for st in stories}
+    arc = archive.update(fd["stories"], others, password, words, probe)
     raw = gzip.compress(json.dumps(arc, ensure_ascii=False).encode())
     abody = dict(encrypt(raw, password), z=1) if password else {"v": 0, "z": 0, "plain": arc}
     (out_dir / "archive.json").write_text(json.dumps(abody), encoding="utf-8")

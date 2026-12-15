@@ -9,7 +9,7 @@ telegram:
   exclude: []
   # extra public channels to read even if you don't follow them
   extra: []
-  max_posts_per_channel: 100
+  max_posts_per_channel: 300   # enough to cover 10 days on busy channels
   source_weight: 1.0
 # Swipe-card app (the page you add to your home screen)
 cards:

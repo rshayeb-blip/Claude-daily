@@ -290,7 +290,8 @@ def feed(stories: list[Story], top: int, briefs: dict | None = None) -> dict:
             if it is not lead and it.title.lower() != lead.title.lower() and len(angles) < 4:
                 angles.append({"name": it.source, "title": it.title, "url": it.url, "cls": _cls(it)})
         body = max((_text(i) for i in st.items), key=len, default="")
-        full = any(i.parts > 1 for i in st.items)  # a speech/thread joined from several posts: show all of it
+        # a Telegram post, or a speech/thread joined from several posts: show all of it
+        full = any(i.parts > 1 or i.kind == "telegram" for i in st.items) and len(body) > 200
         brief = briefs.get(story_key(st)) or auto_brief(st, body)
         out.append({
             "title": clean_title(lead.title) or lead.title, "url": lead.url, "body": body[:12000] if full else _trim(body, 900), "full": full,
@@ -406,7 +407,10 @@ def light_card(st) -> dict:
     saved = dict(_LEB_WHY)
     tags = _tags(st, srcs)
     _LEB_WHY.clear(); _LEB_WHY.update(saved)  # keep the Lebanon log line about the feed only
+    # Telegram posts (and speeches joined from several posts) keep their whole text; articles keep a longer excerpt
+    full = any(i.kind == "telegram" or i.parts > 1 for i in st.items) and len(body) > 200
     return {"title": clean_title(lead.title) or lead.title, "url": lead.url, "dek": dek(body, 170) if body else "",
+            "body": body[:8000] if full else _trim(body, 1500), "full": full,
             "time": st.latest.isoformat(), "sources": [{k: x[k] for k in ("name", "cls")} for x in srcs[:4]], "score": round(st.score, 4),
             "tags": tags,
             "radar": len(getattr(st, "angles", [])) >= 2, "media": _media(st)}

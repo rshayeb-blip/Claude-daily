@@ -29,12 +29,10 @@ def _key(card: dict) -> str:
 
 def _slim(card: dict) -> dict:
     """What search and the pop-up need, without the long article text."""
-    out = {k: card[k] for k in ("title", "url", "dek", "brief", "time", "tags", "kw", "score", "radar", "media") if card.get(k)}
+    out = {k: card[k] for k in ("title", "url", "dek", "body", "full", "brief", "time", "tags", "kw", "score", "radar", "media") if card.get(k)}
     out["sources"] = [{k: s[k] for k in ("name", "url", "cls") if k in s} for s in card.get("sources", [])[:6]]
     if not card.get("brief"):  # short card: the story's own link is enough
         out["sources"] = [{k: s[k] for k in ("name", "cls") if k in s} for s in out["sources"][:4]]
-    if card.get("body") and not out.get("brief"):
-        out["dek"] = (card["body"] if len(card["body"]) < 600 else card["body"][:600].rsplit(" ", 1)[0] + "…")
     return out
 
 
@@ -76,7 +74,7 @@ def update(feed_cards: list[dict], other_cards: list[dict], password: str, words
         by_key[_key(c)] = c
     for c in other_cards:  # short versions: don't overwrite a fuller card kept from an earlier run
         k = _key(c)
-        if k not in by_key or not by_key[k].get("brief"):
+        if k not in by_key or not (by_key[k].get("brief") and by_key[k].get("body")):
             by_key[k] = _slim(c)
     for c in feed_cards:
         if "magazine" in c.get("tags", []) or "literature" in c.get("tags", []):

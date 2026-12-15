@@ -52,6 +52,8 @@ main{padding:0 20px 40px;max-width:1100px;margin:0 auto}
 #sbar[hidden]{display:none}
 #q{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--pill);color:var(--fg);outline:none}
 #q:focus{border-color:var(--accent)}
+#sbar{flex-wrap:wrap}
+#qsrc{flex-basis:100%;font:inherit;font-size:15px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--pill);color:var(--fg)}
 #qx{border:0;background:none;color:var(--accent);font:inherit;font-weight:600;font-size:15px;cursor:pointer;padding:6px 2px}
 #find{display:flex;align-self:center}#find.on{color:var(--accent)}
 .divider{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:22px 0 4px;border-bottom:1px solid var(--line)}
@@ -119,7 +121,7 @@ main:has(.wide){padding-bottom:0}
 <body>
 <header>
   <div class="top"><h1>Claude Daily</h1><span class="upd" id="upd"></span><button id="find" aria-label="Search"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button id="bell" aria-label="Breaking news alerts"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></button><button id="reload" aria-label="Refresh">↻</button></div>
-  <div id="sbar" hidden><input id="q" type="search" placeholder="Search the last 10 days" autocomplete="off" enterkeyhint="search"><button id="qx">Cancel</button></div>
+  <div id="sbar" hidden><input id="q" type="search" placeholder="Search the last 10 days" autocomplete="off" enterkeyhint="search"><button id="qx">Cancel</button><select id="qsrc" aria-label="Source"><option value="">All sources</option></select></div>
   <nav id="filters">
     <button data-f="all" aria-pressed="true">For you</button>
     <button data-f="breaking">Breaking</button>
@@ -293,9 +295,25 @@ function hay(s){
   const b = s.brief || {};
   return s._hay ||= fold([s.dek, b.summary, (b.key_points || []).join(" "), b.why_it_matters, s.body, s.x, s.sources.map(x => x.name).join(" ")].join(" "));
 }
+const srcName = n => n.replace(/ \(via Google News\)/, "");
+let qsrc = "";
+// Source list for the dropdown: Telegram channels and news sites, most stories first
+function fillSources(){
+  const cnt = {}, tg = {};
+  for (const s of [...stories, ...(archive || [])]) {
+    if (s.tags.includes("literature") || s.tags.includes("magazine")) continue;
+    for (const x of s.sources) { const n = srcName(x.name); cnt[n] = (cnt[n] || 0) + 1; if (x.cls === "telegram") tg[n] = 1; }
+  }
+  const opt = n => `<option value="${esc(n)}"${n === qsrc ? " selected" : ""}>${esc(n)} (${cnt[n]})</option>`;
+  const names = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || a.localeCompare(b));
+  $("#qsrc").innerHTML = `<option value="">All sources</option>` +
+    `<optgroup label="Telegram channels">${names.filter(n => tg[n]).map(opt).join("")}</optgroup>` +
+    `<optgroup label="News sites">${names.filter(n => !tg[n]).map(opt).join("")}</optgroup>`;
+}
 function renderSearch(){
   const terms = fold(query).split(/\s+/).filter(Boolean);
-  const pool = [...stories.filter(s => !s.tags.includes("literature")), ...(archive || [])];
+  const pool = [...stories.filter(s => !s.tags.includes("literature")), ...(archive || [])]
+    .filter(s => !qsrc || s.sources.some(x => srcName(x.name) === qsrc));
   const seen = new Set(), inTitle = [], inText = [];
   for (const s of pool) {
     const k = normT(s.title) || s.url; if (seen.has(k)) continue;
@@ -307,10 +325,11 @@ function renderSearch(){
   inTitle.sort(byNew); inText.sort(byNew);
   shown = [...inTitle, ...inText];
   const n = shown.length, wait = !archive ? " Still loading older stories…" : "";
-  const info = n ? `${n} ${n === 1 ? "story" : "stories"} for “${esc(query)}” in the last 10 days.${wait}` : `Nothing found for “${esc(query)}”.${wait}`;
+  const what = [query ? `for “${esc(query)}”` : "", qsrc ? `from ${esc(qsrc)}` : ""].filter(Boolean).join(" ");
+  const info = n ? `${n} ${n === 1 ? "story" : "stories"} ${what} in the last 10 days.${wait}` : `Nothing found ${what}.${wait}`;
   const rowsOf = xs => xs.slice(0, 150).map(s => rowHTML(s, shown.indexOf(s))).join("");
   if (wideMQ.matches) {
-    $("#list").innerHTML = `<div class="wide"><div class="side"><p class="colhd">In the headline (${inTitle.length})</p>${rowsOf(inTitle)}</div><article id="reader"></article><div class="side"><p class="colhd">In the story (${inText.length})</p>${rowsOf(inText)}</div></div>`;
+    $("#list").innerHTML = `<div class="wide"><div class="side"><p class="colhd">${terms.length ? "In the headline" : "Newest first"} (${inTitle.length})</p>${rowsOf(inTitle)}</div><article id="reader"></article><div class="side"><p class="colhd">In the story (${inText.length})</p>${rowsOf(inText)}</div></div>`;
     document.documentElement.style.setProperty("--hdr", document.querySelector("header").offsetHeight + "px");
     if (n) showReader(shown.includes(sel) ? sel : shown[0], true); else $("#reader").innerHTML = `<p class="empty">${info}</p>`;
   } else {
@@ -318,7 +337,7 @@ function renderSearch(){
   }
 }
 function render(){
-  if (query) return renderSearch();
+  if (query || qsrc) return renderSearch();
   shown = stories
     .filter(inTab)
     .filter(s => (prefs.votes[sid(s)] || 0) >= 0)
@@ -363,7 +382,8 @@ function detail(s){
   const b = s.brief && s.brief.summary ? s.brief : null, lit = s.tags.includes("literature");
   const top = lit || (s.full && s.body) ? s.body : (b ? b.summary : (s.dek || s.body));  // a Telegram post or joined speech: the whole text
   const hasPts = !s.full && b && b.key_points && b.key_points.length;
-  const rest = s.full ? "" : lit || hasPts ? "" : (s.body && s.body !== top && !s.body.startsWith(top) ? s.body : (s.body && s.body.length > (top || "").length + 40 ? s.body.slice((top || "").length).trim() : ""));
+  // the whole article underneath the summary, whenever we have more than the summary itself
+  const rest = s.full || lit || !s.body ? "" : (s.body.length > (top || "").length + 150 ? s.body : !hasPts && s.body !== top && !s.body.startsWith(top) ? s.body : "");
   const body = `
     <div class="kick"><span class="dot"></span>${esc(kicker(s))}<span class="t">${esc(when(s))}</span></div>
     <h3>${esc(s.title)}</h3>
@@ -371,7 +391,7 @@ function detail(s){
     ${top ? `<p class="hook${lit ? " lit" : ""}${s.full ? " full" : ""}">${esc(top)}</p>` : s.media ? "" : `<p class="more">${esc((s.sources[0]?.name || "This outlet").replace(/ \(via Google News\)/, ""))} doesn't share a preview of this story. Tap Read article to open it.</p>`}
     ${hasPts ? `<div class="pts"><p class="lbl">Key points</p><ul>${b.key_points.map(k => `<li>${esc(k)}</li>`).join("")}</ul></div>` : ""}
     ${b && b.why_it_matters ? `<div class="why">${esc(b.why_it_matters)}</div>` : ""}
-    ${rest ? `<div><p class="lbl">More</p><p class="more">${esc(rest)}</p></div>` : ""}
+    ${rest ? `<div><p class="lbl">${rest.length > 400 ? "Full article" : "More"}</p><p class="more full">${esc(rest)}</p></div>` : ""}
     ${s.angles?.length ? `<div><p class="lbl">How others cover it</p><ul class="angles">${s.angles.map(a => `<li><b>${esc(a.name.replace(/ \(via Google News\)/, ""))}</b><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a></li>`).join("")}</ul></div>` : ""}
     <p class="lbl" style="margin:0">${esc(srcLine(s))}</p>`;
   const foot = thumbs(s) + `<span class="sp"></span>` + (s.url ? `<a class="open" href="${esc(s.url)}" target="_blank" rel="noopener">${lit ? "Read the book" : s.media && s.media.where === "telegram" ? (s.media.kind === "photo" ? "See photos" : "Watch video") : s.media ? "Read & watch" : "Read article"}</a>` : "");
@@ -487,10 +507,11 @@ if ("serviceWorker" in navigator) alertState();
 
 // ---- search ----
 let qT = null;
-function closeSearch(){ query = ""; $("#q").value = ""; $("#sbar").hidden = true; $("#find").classList.remove("on"); }
+function closeSearch(){ query = ""; qsrc = ""; $("#q").value = ""; $("#qsrc").value = ""; $("#sbar").hidden = true; $("#find").classList.remove("on"); }
 $("#find").onclick = () => {
   if (!$("#sbar").hidden) { closeSearch(); render(); return; }
-  $("#sbar").hidden = false; $("#find").classList.add("on"); $("#q").focus(); loadArchive();
+  $("#sbar").hidden = false; $("#find").classList.add("on"); $("#q").focus(); fillSources();
+  loadArchive().then(() => { if (!$("#sbar").hidden) { fillSources(); if (query || qsrc) render(); } });
 };
 $("#qx").onclick = () => { closeSearch(); render(); window.scrollTo(0, 0); };
 $("#q").addEventListener("input", () => {
@@ -501,6 +522,7 @@ $("#q").addEventListener("input", () => {
     if (query && !archive) { await loadArchive(); if (query) render(); }
   }, 250);
 });
+$("#qsrc").addEventListener("change", () => { qsrc = $("#qsrc").value; render(); window.scrollTo(0, 0); });
 $("#q").addEventListener("keydown", e => { if (e.key === "Enter") $("#q").blur(); });
 
 async function load(){
@@ -517,7 +539,7 @@ async function load(){
   }
   $("#lock").hidden = true;
   stories = data.stories.map(fix);
-  if (archive) { archive = null; archiveP = null; if (query || earlierN) loadArchive().then(() => render()); }
+  if (archive) { archive = null; archiveP = null; if (query || qsrc || earlierN) loadArchive().then(() => render()); }
   $("#upd").textContent = "Updated " + ago(data.generated);
   const want = new URLSearchParams(location.search).get("tab");
   if (want) { store.set("tab", want); history.replaceState(null, "", location.pathname); }

@@ -19,7 +19,7 @@ from .config import DATA_DIR
 
 CACHE_FILE = DATA_DIR / "enrich_cache.json"
 UA = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36"
-MIN_TEXT = 160          # stories with less text than this get enriched
+MIN_TEXT = 600          # stories with less text than this get the article page read (whole article in the app)
 DEADLINE_S = 300        # total time budget per run
 KEEP_S = 11 * 86400     # forget cached entries after 11 days (posts stay 10 days)
 _JUNK = re.compile(r"(cookie|subscribe|sign up|newsletter|all rights reserved|javascript|advertisement|"
@@ -96,10 +96,12 @@ def extract(page: str) -> tuple[str, str]:
     except Exception:
         pass
     summary = html.unescape(p.meta.get("og:description") or p.meta.get("description") or p.meta.get("twitter:description") or "").strip()
-    body = re.sub(r"\s+", " ", html.unescape(_article_body(p.ld))).strip()
-    if not body:
-        body = " ".join(p.paras[:8])
-    return summary, body[:2500]
+    ld = html.unescape(_article_body(p.ld))
+    ld = "\n\n".join(x for x in (re.sub(r"[ \t\r\f\v]+", " ", y).strip() for y in re.split(r"\n\s*\n|\n", ld)) if x)
+    paras = "\n\n".join(p.paras[:40])
+    # keep the paragraphs: the page's own <p>s when the JSON-LD copy is one unbroken block of about the same text
+    body = paras if ("\n" not in ld and len(paras) >= 0.6 * len(ld)) else (ld or paras)
+    return summary, body[:6000]
 
 
 def _get(url: str) -> tuple[str, str]:

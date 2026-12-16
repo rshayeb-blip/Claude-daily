@@ -294,7 +294,7 @@ def feed(stories: list[Story], top: int, briefs: dict | None = None) -> dict:
         full = any(i.parts > 1 or i.kind == "telegram" for i in st.items) and len(body) > 200
         brief = briefs.get(story_key(st)) or auto_brief(st, body)
         out.append({
-            "title": clean_title(lead.title) or lead.title, "url": lead.url, "body": body[:12000] if full else _trim(body, 900), "full": full,
+            "title": clean_title(lead.title) or lead.title, "url": lead.url, "body": body[:12000] if full else _trim(body, 6000), "full": full,
             "dek": dek(body) if body else "",
             "brief": brief, "angles": angles,
             "time": st.latest.isoformat(), "sources": srcs, "score": round(st.score, 4),
@@ -410,7 +410,7 @@ def light_card(st) -> dict:
     # Telegram posts (and speeches joined from several posts) keep their whole text; articles keep a longer excerpt
     full = any(i.kind == "telegram" or i.parts > 1 for i in st.items) and len(body) > 200
     return {"title": clean_title(lead.title) or lead.title, "url": lead.url, "dek": dek(body, 170) if body else "",
-            "body": body[:8000] if full else _trim(body, 1500), "full": full,
+            "body": body[:8000] if full else _trim(body, 3000), "full": full,
             "time": st.latest.isoformat(), "sources": [{k: x[k] for k in ("name", "cls")} for x in srcs[:4]], "score": round(st.score, 4),
             "tags": tags,
             "radar": len(getattr(st, "angles", [])) >= 2, "media": _media(st)}

@@ -18,6 +18,14 @@ def clean(text: str) -> str:
     return re.sub(r"\s+", " ", html.unescape(_TAG.sub(" ", text or ""))).strip()
 
 
+def clean_body(text: str) -> str:
+    """Article text with its paragraphs kept (so the app can show the whole piece, not one long block)."""
+    text = re.sub(r"(?i)</p\s*>|<br\s*/?>|</h\d>|</li>|</blockquote>", "\n\n", text or "")
+    text = html.unescape(_TAG.sub(" ", text))
+    paras = [re.sub(r"[ \t\r\f\v]+", " ", p).strip() for p in re.split(r"\n\s*\n", text)]
+    return "\n\n".join(p for p in paras if p)
+
+
 def _when(entry) -> datetime | None:
     for key in ("published_parsed", "updated_parsed"):
         t = entry.get(key)
@@ -62,9 +70,9 @@ def fetch_source(src: dict, since: datetime) -> tuple[dict, list[Item], str | No
         if not title or _not_article(title, src["name"]):
             continue
         content = e.get("content") or []
-        body = clean(content[0].get("value", "")) if content else ""
+        body = clean_body(content[0].get("value", "")) if content else ""
         items.append(Item(
-            body=body[:2500],
+            body=body[:6000],
             source=src["name"], kind="rss", title=title, url=e.get("link", ""),
             published=when, summary=_summary(e, title, src),
             lean=src.get("lean", ""), stance=src.get("stance", ""),

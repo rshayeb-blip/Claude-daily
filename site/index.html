@@ -380,7 +380,7 @@ function earlierHTML(early, rowsOf){
 let current = null;
 // a "headline" that is really a whole post: keep its first sentence, the rest goes into the summary
 function splitTitle(t){
-  t = (t || "").trim();
+  t = (t || "").replace(/^[^.!?]{2,30}\.\s*\.\s+/, "").replace(/(\s+#\w+)+\s*$/, "").trim();  // "DW News. . " prefix, trailing #hashtags
   if (t.length <= 130) return {h: t, rest: ""};
   const m = t.match(/^(.{25,170}?[.!?])["”’)]?\s+/);
   if (m) return {h: m[0].trim(), rest: t.slice(m[0].length).trim()};

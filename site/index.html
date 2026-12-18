@@ -68,7 +68,7 @@ background:var(--sheet);border-radius:22px 22px 0 0;display:flex;flex-direction:
 #sheet.on{transform:translate(-50%,0)}
 #sheet .grab{width:44px;height:5px;border-radius:3px;background:#c9b99f;margin:10px auto 4px;flex:none}
 #sheet .full,#reader .full{white-space:pre-line}.body{overflow:auto;padding:10px 22px 22px;display:flex;flex-direction:column;gap:14px}
-#sheet h3{font-size:22px;line-height:1.28;letter-spacing:-.01em;font-weight:550}
+#sheet h3{font-size:19px;line-height:1.3;letter-spacing:-.01em;font-weight:550}
 #sheet .hook{font-size:17.5px;line-height:1.55;color:var(--fg)}
 #sheet .hook.lit{text-align:justify;hyphens:auto;font-family:'Bitstream Charter',Charter,Georgia,serif;font-size:18.5px;line-height:1.75;white-space:pre-line}
 .lbl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
@@ -106,7 +106,7 @@ main:has(.wide){padding-bottom:0}
 .wide .row.sel{background:var(--sel);margin:0 -18px;padding:14px 18px 14px 15px;border-left:3px solid var(--accent)}
 #reader{height:100%;overflow:auto;overscroll-behavior:contain;background:var(--panel);
   padding:26px 30px 30px;display:flex;flex-direction:column;gap:16px}
-#reader h3{font-size:24px;line-height:1.25;letter-spacing:-.01em;font-weight:550}
+#reader h3{font-size:18px;line-height:1.32;letter-spacing:-.01em;font-weight:550}
 #reader .hook{font-family:'Bitstream Charter',Charter,'Iowan Old Style',Georgia,serif;font-size:15.5px;line-height:1.6;color:var(--fg);
   border-left:3px solid var(--accent);padding-left:16px}
 #reader .hook.lit{font-style:normal;white-space:pre-line;text-align:justify;hyphens:auto;-webkit-hyphens:auto;border:0;padding:0}
@@ -224,7 +224,7 @@ function thumbs(s){
 function rowHTML(s, i){
   return `<article class="row${readAt(s) ? " read" : ""}" data-i="${i}">
     <div class="kick"><span class="dot"></span>${esc(kicker(s))}<span class="t">${esc(when(s))}</span></div>
-    <h2 data-open>${esc(s.title)}</h2>
+    <h2 data-open>${esc(headline(s))}</h2>
     ${hook(s) ? `<p class="dek${s.tags.includes("literature") ? " lit" : ""}" data-open>${esc(hook(s))}</p>` : ""}
     <div class="meta">${leanBar(s)}<span class="src">${esc(srcLine(s))}</span>${thumbs(s)}</div></article>`;
 }
@@ -378,15 +378,29 @@ function earlierHTML(early, rowsOf){
 
 // ---- pop-up summary ----
 let current = null;
+// a "headline" that is really a whole post: keep its first sentence, the rest goes into the summary
+function splitTitle(t){
+  t = (t || "").trim();
+  if (t.length <= 130) return {h: t, rest: ""};
+  const m = t.match(/^(.{25,170}?[.!?])["”’)]?\s+/);
+  if (m) return {h: m[0].trim(), rest: t.slice(m[0].length).trim()};
+  const cut = t.slice(0, 110).replace(/\s+\S*$/, "");
+  return {h: cut + "…", rest: "…" + t.slice(cut.length).trim()};
+}
+const headline = s => splitTitle(s.title).h;
 function detail(s){
   const b = s.brief && s.brief.summary ? s.brief : null, lit = s.tags.includes("literature");
-  const top = lit || (s.full && s.body) ? s.body : (b ? b.summary : (s.dek || s.body));  // a Telegram post or joined speech: the whole text
+  const tt = splitTitle(s.title); let extra = false;
+  let top = lit || (s.full && s.body) ? s.body : (b ? b.summary : (s.dek || s.body));  // a Telegram post or joined speech: the whole text
+  const fold2 = x => (x || "").replace(/\s+/g, " ").toLowerCase();
+  if (tt.rest && !fold2(top).includes(fold2(tt.rest).slice(1, 200)) && !fold2(s.body).includes(fold2(tt.rest).slice(1, 200)))
+    top = tt.rest + (top ? " " + top : ""), extra = true;
   const hasPts = !s.full && b && b.key_points && b.key_points.length;
   // the whole article underneath the summary, whenever we have more than the summary itself
-  const rest = s.full || lit || !s.body ? "" : (s.body.length > (top || "").length + 150 ? s.body : !hasPts && s.body !== top && !s.body.startsWith(top) ? s.body : "");
+  const rest = s.full || lit || !s.body || (extra && top.includes(s.body)) ? "" : (s.body.length > (top || "").length + 150 ? s.body : !hasPts && s.body !== top && !s.body.startsWith(top) ? s.body : "");
   const body = `
     <div class="kick"><span class="dot"></span>${esc(kicker(s))}<span class="t">${esc(when(s))}</span></div>
-    <h3>${esc(s.title)}</h3>
+    <h3>${esc(tt.h)}</h3>
     ${s.media ? `<a class="media" href="${esc(s.media.url)}" target="_blank" rel="noopener">${s.media.kind === "photo" ? "▣ See the photos" : "▶ Watch the video"}${s.media.where === "telegram" ? " on Telegram" : " in the article"}</a>` : ""}
     ${top ? `<p class="hook${lit ? " lit" : ""}${s.full ? " full" : ""}">${esc(top)}</p>` : s.media ? "" : `<p class="more">${esc((s.sources[0]?.name || "This outlet").replace(/ \(via Google News\)/, ""))} doesn't share a preview of this story. Tap Read article to open it.</p>`}
     ${hasPts ? `<div class="pts"><p class="lbl">Key points</p><ul>${b.key_points.map(k => `<li>${esc(k)}</li>`).join("")}</ul></div>` : ""}

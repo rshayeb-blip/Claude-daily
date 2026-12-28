@@ -438,6 +438,8 @@ def build_site(stories: list[Story], top: int, out_dir: Path, briefs: dict | Non
         shutil.rmtree(out_dir)
     shutil.copytree(ROOT / "site", out_dir)
     fd = feed(stories, top, briefs)
+    from . import mail
+    mail.save_feed(fd)  # plain copy for the morning email; stays on the build machine
     data = json.dumps(fd, ensure_ascii=False).encode()
     body = encrypt(data, password) if password else {"v": 0, "plain": json.loads(data)}
     (out_dir / "feed.json").write_text(json.dumps(body), encoding="utf-8")

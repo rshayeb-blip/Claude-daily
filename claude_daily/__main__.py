@@ -5,6 +5,7 @@
   python -m claude_daily run --no-send  build the web page only
   python -m claude_daily run --no-telegram   news sites only (no Telegram needed)
   python -m claude_daily seal-magazine F  encrypt a magazine summary file into content/magazines/
+  python -m claude_daily email          send the morning email if it is due (--test: send one now)
   python -m claude_daily check-sources  test every feed in config/sources.yaml
   python -m claude_daily schedule       stay running and build the digest daily at digest.run_at
 """
@@ -107,6 +108,8 @@ def main() -> None:
     r.add_argument("--no-send", action="store_true", help="don't send the Telegram digest")
     r.add_argument("--no-telegram", action="store_true", help="skip Telegram entirely")
     r.add_argument("--open", action="store_true", help="open the web page when done")
+    em = sub.add_parser("email", help="send the morning email if it is due")
+    em.add_argument("--test", action="store_true", help="send one now, without counting it as today's")
     sub.add_parser("check-sources")
     sm = sub.add_parser("seal-magazine", help="encrypt a magazine JSON into content/magazines/")
     sm.add_argument("file")
@@ -124,6 +127,10 @@ def main() -> None:
         from .cards import MAGAZINE_DIR
         from .sealed import seal_file
         print("Sealed:", seal_file(a.file, MAGAZINE_DIR))
+    elif a.cmd == "email":
+        from . import mail
+        cfg = config.settings()
+        mail.send(cfg.get("email", {}), cfg.get("digest", {}).get("timezone", "Asia/Dubai"), test=a.test)
     elif a.cmd == "check-sources":
         check_sources()
     else:

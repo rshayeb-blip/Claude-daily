@@ -5,6 +5,11 @@ on:
     - cron: "17 * * * *"   # refresh the app every hour (off the hour: GitHub drops many top-of-hour runs)
     - cron: "7 4 * * *"    # 08:07 Dubai: also send the Telegram digest (if turned on)
   workflow_dispatch:       # "Run workflow" button for a manual run
+    inputs:
+      test_email:
+        description: "Send a test email now"
+        type: boolean
+        default: false
 
 permissions:
   contents: write          # publish the card app to the gh-pages branch
@@ -33,6 +38,7 @@ jobs:
             data/ai_cache.json
             data/enrich_cache.json
             data/push_sent.json
+            data/email_sent.json
             data/archive.json.gz
             data/literature
           key: ai-cache-${{ github.run_id }}
@@ -59,3 +65,9 @@ jobs:
           publish_dir: output/site
           force_orphan: true
           commit_message: Update feed
+      - name: Morning email
+        env:
+          EMAIL_USER: ${{ secrets.EMAIL_USER }}
+          EMAIL_APP_PASSWORD: ${{ secrets.EMAIL_APP_PASSWORD }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+        run: python -m claude_daily email ${{ inputs.test_email && '--test' || '' }}

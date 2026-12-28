@@ -27,6 +27,15 @@ digest:
   timezone: Asia/Dubai
   # local time the scheduler runs the digest
   run_at: "08:00"
+# Morning email (sent once a day through Gmail; the addresses are GitHub secrets, never in here)
+email:
+  enabled: true
+  send_at: "08:00"      # Dubai time; the first hourly run after this sends it
+  lookback_hours: 24
+  top_stories: 7        # full cards at the top
+  max_per_topic: 3      # of those, at most this many on one topic
+  radar_stories: 4      # "Under the radar" list
+  per_tab: 2            # headlines for each tab
 # Ranking weights
 ranking:
   recency_half_life_hours: 8      # score halves every N hours

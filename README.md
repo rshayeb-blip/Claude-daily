@@ -111,3 +111,9 @@ To turn the Telegram Saved Messages digest off, set `digest.send_to_saved_messag
 - **Thumbs up / down** on each card. Up boosts stories with similar words and sources; down hides the card and pushes similar ones down. This is stored on your phone only.
 - **Fuller text** from each feed and **How others cover it**: the other outlets' headlines for the same story.
 - **AI briefing** (optional): add an `ANTHROPIC_API_KEY` secret and the top 40 stories get a summary, key points and why it matters. Model and limits are under `ai:` in `config/settings.yaml`.
+
+## Morning email
+
+The first run after 08:00 Dubai time emails the day's best stories (`claude_daily/mail.py`, settings under `email:` in
+`config/settings.yaml`). It needs three repository secrets: `EMAIL_USER` (the Gmail address that sends), `EMAIL_APP_PASSWORD`
+(a Google app password) and `EMAIL_TO`. Without them it is skipped. To try it, use **Run workflow** with "Send a test email now" ticked.

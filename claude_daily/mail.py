@@ -20,6 +20,7 @@ from email.message import EmailMessage
 from html import escape
 from zoneinfo import ZoneInfo
 
+from . import casing
 from .config import DATA_DIR, OUTPUT_DIR, load_env
 
 APP_URL = "https://rshayeb-blip.github.io/Claude-daily/"
@@ -89,6 +90,19 @@ def pick(stories: list[dict], cfg: dict, sent_ids: set[str], now: datetime) -> d
     return {"top": top, "radar": radar, "tabs": [(t, rows) for t, rows in tabs if rows], "pool": pool}
 
 
+def normal_case(chosen: list[dict], stories: list[dict]) -> None:
+    """No all-caps text in the email: some channels write whole headlines in capitals."""
+    usual = casing.learn(t for s in stories for t in (s.get("body"), s.get("dek")))
+    fix = lambda t: casing.calm(t, usual)
+    for s in chosen:
+        s["title"], s["dek"] = fix(s["title"]), fix(s.get("dek") or "")
+        s["sources"] = [dict(x, name=fix(x["name"])) for x in s["sources"]]
+        if s.get("brief"):
+            b = s["brief"]
+            s["brief"] = dict(b, summary=fix(b.get("summary") or ""), key_points=[fix(k) for k in b.get("key_points") or []],
+                              why_it_matters=fix(b.get("why_it_matters") or ""))
+
+
 # ---- drawing it (tables and inline styles only: Outlook ignores most other CSS) ----
 
 _FIGURE = re.compile(r"[$€£]\s?\d[\d,]*(?:\.\d+)?(?:\s?(?:trillion|billion|million|tn|bn|mn|[mk])\b)?|\b\d[\d,]*(?:\.\d+)?\s?%", re.I)
@@ -139,7 +153,7 @@ def _story(i: int, s: dict) -> str:
     elif n >= 3:
         fig, note = str(n), "outlets on it"
     right = (f'<td align="right" valign="top" nowrap style="{FONT}padding-left:10px"><div style="font-size:20px;font-weight:700;'
-             f'color:{RED};line-height:1.2">{escape(fig)}</div><div style="font-size:12px;color:{MUTED}">{note}</div></td>') if fig else ""
+             f'color:{RED};line-height:1.2">{escape(fig)}</div><div style="font-size:12px;color:{MUTED};white-space:nowrap">{note}</div></td>') if fig else ""
     pills = [_pill(topic(s))]
     if s.get("breaking"):
         pills.insert(0, _pill("Breaking", RED, "#fbecee"))
@@ -260,11 +274,14 @@ def send(cfg: dict, tz: str, test: bool = False) -> None:
     if not test and not is_due(local, sent["last"], str(cfg.get("send_at", "08:00"))):
         print("  · Email: not due")
         return
-    picked = pick(json.loads(FEED_FILE.read_text(encoding="utf-8")), cfg, set(sent["ids"]), now)
+    stories = json.loads(FEED_FILE.read_text(encoding="utf-8"))
+    picked = pick(stories, cfg, set(sent["ids"]), now)
     chosen = picked["top"] + picked["radar"] + [s for _, rows in picked["tabs"] for s in rows]
     if not chosen:
         print("  · Email: no new stories, nothing sent")
         return
+    chosen_ids = [_id(s) for s in chosen]  # before any title changes: a story without a link is known by its title
+    normal_case(chosen, stories)
     subject, html, text = render(picked, local, "Test email" if test else "")
     try:
         _deliver(user, password, to, subject, html, text)
@@ -275,6 +292,6 @@ def send(cfg: dict, tz: str, test: bool = False) -> None:
     if test:
         return
     today, cutoff = local.date().isoformat(), (local.date() - timedelta(days=KEEP_DAYS)).isoformat()
-    ids = {k: d for k, d in sent["ids"].items() if d >= cutoff} | {_id(s): today for s in chosen}
+    ids = {k: d for k, d in sent["ids"].items() if d >= cutoff} | {i: today for i in chosen_ids}
     SENT_FILE.parent.mkdir(parents=True, exist_ok=True)
     SENT_FILE.write_text(json.dumps({"last": today, "ids": ids}))

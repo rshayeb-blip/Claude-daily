@@ -114,6 +114,6 @@ To turn the Telegram Saved Messages digest off, set `digest.send_to_saved_messag
 
 ## Morning email
 
-The first run after 08:00 Dubai time emails the day's best stories (`claude_daily/mail.py`, settings under `email:` in
+The first run after 03:30 Dubai time (in practice the overnight one, about 4:00 to 6:30) emails the day's best stories (`claude_daily/mail.py`, settings under `email:` in
 `config/settings.yaml`). It needs three repository secrets: `EMAIL_USER` (the Gmail address that sends), `EMAIL_APP_PASSWORD`
 (a Google app password) and `EMAIL_TO`. Without them it is skipped. To try it, use **Run workflow** with "Send a test email now" ticked.

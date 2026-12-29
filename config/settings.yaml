@@ -30,7 +30,7 @@ digest:
 # Morning email (sent once a day through Gmail; the addresses are GitHub secrets, never in here)
 email:
   enabled: true
-  send_at: "08:00"      # Dubai time; the first hourly run after this sends it
+  send_at: "03:30"      # Dubai time; the first run after this sends it. GitHub skips many morning runs, so the overnight one does it (about 4:00-6:30)
   lookback_hours: 24
   top_stories: 7        # full cards at the top
   max_per_topic: 3      # of those, at most this many on one topic

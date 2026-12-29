@@ -173,8 +173,7 @@ def render(picked: dict, day: datetime, note: str = "") -> tuple[str, str, str]:
     """(subject, html, plain text)"""
     top, radar, tabs, pool = picked["top"], picked["radar"], picked["tabs"], picked["pool"]
     date = f"{day:%A} {day.day} {day:%B}"
-    lead = (top or radar or [s for _, rows in tabs for s in rows])[0]
-    subject = f"Claude Daily, {day:%a} {day.day} {day:%b}: {_short(lead['title'], 80)}"
+    subject = "Claude Daily"
 
     def stat(label, value, sub, color):
         return (f'<td width="33%" valign="top" style="{FONT}padding-right:6px"><div style="font-size:12px;color:{MUTED};font-weight:600">{label}</div>'
@@ -193,7 +192,7 @@ def render(picked: dict, day: datetime, note: str = "") -> tuple[str, str, str]:
     if tabs:
         parts.append(_rows("Around your tabs", [(t if j == 0 else "", s) for t, rows in tabs for j, s in enumerate(rows)], 92))
     note_html = f'<div style="font-size:13px;color:{AMBER};font-weight:600;margin-bottom:12px">{escape(note)}</div>' if note else ""
-    preview = " | ".join(_short(s["title"], 70) for s in top[1:3])
+    preview = " | ".join(_short(s["title"], 70) for s in top[:2])
     html = (
         '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         f'<title>{escape(subject)}</title></head><body style="margin:0;padding:0;background:{BG}">'

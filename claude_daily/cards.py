@@ -18,6 +18,7 @@ from pathlib import Path
 from .config import ROOT, load_env
 from .models import Story
 from .rank import tokens
+from .sports import settle
 
 PBKDF2_ITERATIONS = 250_000
 
@@ -87,6 +88,7 @@ def _tags(st, srcs) -> list[str]:
         tags.add("lebanon")
     elif from_leb and not tags:
         tags.add("factual")  # a Lebanese outlet's other non-Lebanon story: regular news
+    tags = settle(st.lead.title, tags)
     if is_foot and "sports" in tags:
         tags.add("football")
     if "football" in tags:

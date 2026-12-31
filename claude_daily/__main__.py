@@ -19,7 +19,7 @@ import webbrowser
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from . import cards, config, rank, render, rss
+from . import cards, config, rank, render, rss, sports
 
 
 def build(send: bool = True, use_telegram: bool = True, open_page: bool = False) -> None:
@@ -47,6 +47,9 @@ def build(send: bool = True, use_telegram: bool = True, open_page: bool = False)
     before = len(items)
     items = [i for i in items if not cards.is_junk_page(i)]
     print(f"  · Data/index pages dropped: {before - len(items)}")
+    before = len(items)
+    items = [i for i in items if not sports.unwanted(i.title, i.summary, i.stance == "sports")]
+    print(f"  · American football and how-to-watch guides dropped: {before - len(items)}")
     stories = rank.score(rank.cluster(items, float(cfg.get("dedupe_threshold", 0.55))), cfg.get("ranking", {}))
     stories = rank.merge_events(stories, cfg.get("breaking", {}), cfg.get("ranking", {}))
     rank.mark_breaking(stories, cfg.get("breaking", {}))

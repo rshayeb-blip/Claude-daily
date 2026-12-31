@@ -17,6 +17,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 from .config import DATA_DIR
+from .sports import settle, unwanted
 
 KEEP_DAYS = 10
 MAX_STORIES = 15000
@@ -71,6 +72,10 @@ def update(feed_cards: list[dict], other_cards: list[dict], password: str, words
     cutoff = datetime.now(timezone.utc) - timedelta(days=KEEP_DAYS)
     by_key: dict[str, dict] = {}
     for c in _load(password):
+        tags = set(c.get("tags", []))
+        if unwanted(c.get("title", ""), c.get("dek", ""), "sports" in tags):
+            continue  # saved before the sports rules existed
+        c["tags"] = sorted(settle(c.get("title", ""), tags))
         by_key[_key(c)] = c
     for c in other_cards:  # short versions: don't overwrite a fuller card kept from an earlier run
         k = _key(c)
